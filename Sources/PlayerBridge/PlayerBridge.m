@@ -24,6 +24,7 @@ static Class requestClass;
 static NSDictionary *lastState;
 static NSData *lastCover;
 static BOOL isScheduled;
+static NSUInteger coverRequest;
 
 static void emit(NSDictionary *message) {
     NSData *json = [NSJSONSerialization dataWithJSONObject:message options:0 error:nil];
@@ -66,6 +67,7 @@ static NSData *thumbnail(NSData *image) {
 
 /// Players often name a track before its cover has loaded, and say nothing when it has.
 static void sendCover(NSString *track, int tries) {
+    NSUInteger number = ++coverRequest;
     id path = [requestClass localNowPlayingPlayerPath];
     if (!path) return;
     id request = [[requestClass alloc] initWithPlayerPath:path];
@@ -75,7 +77,10 @@ static void sendCover(NSString *track, int tries) {
             // The answer may arrive after the track has changed again.
             if (![track isEqual:lastState[@"track"]] || [image isEqualToData:lastCover]) return;
             if (!image) {
-                if (tries > 1 && !lastCover) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, kCoverWait), dispatch_get_main_queue(), ^{ sendCover(track, tries - 1); });
+                if (tries > 1 && !lastCover) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, kCoverWait), dispatch_get_main_queue(), ^{
+                    // A newer request does its own waiting.
+                    if (number == coverRequest) sendCover(track, tries - 1);
+                });
                 return;
             }
             NSData *cover = thumbnail(image);
