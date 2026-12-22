@@ -7,6 +7,7 @@ import os
 final class WeatherStore {
     private static let key = "showsWeather"
     private static let freshFor: TimeInterval = 30 * 60
+    private static let retryAfter: TimeInterval = 2 * 60
     private static let staleAfter: TimeInterval = 3 * 3600
     private static let logger = Logger(subsystem: "io.github.island-companion", category: "weather")
 
@@ -31,10 +32,10 @@ final class WeatherStore {
         return loaded.weather
     }
 
-    /// At most one request every half hour for a place, whether or not it succeeds.
+    /// At most one successful request every half hour for a place; a failed one is tried again sooner.
     func refresh(at place: PrayerPlace?, now: Date = .now) async {
         guard isOn, let place, place.isValid else { return }
-        if let lastTry, lastTry.place == place, now.timeIntervalSince(lastTry.at) < Self.freshFor { return }
+        if let lastTry, lastTry.place == place, now.timeIntervalSince(lastTry.at) < (loaded?.place == place && loaded?.at == lastTry.at ? Self.freshFor : Self.retryAfter) { return }
         lastTry = (place, now)
         do {
             let weather = try await source.weather(at: place)

@@ -42,6 +42,18 @@ import Testing
         #expect(store.weather(at: place, now: now + 120)?.high == 24)
     }
 
+    @Test func aFailedForecastIsAskedForAgainSoon() async {
+        let calls = Counter()
+        let store = WeatherStore(defaults: defaults(), source: OpenMeteo { _ in await calls.add(); throw URLError(.notConnectedToInternet) })
+        let place = PrayerPlace(latitude: 24, longitude: 55)
+        store.isOn = true
+        await store.refresh(at: place, now: now)
+        await store.refresh(at: place, now: now + 60)
+        #expect(await calls.count == 1)
+        await store.refresh(at: place, now: now + 180)
+        #expect(await calls.count == 2)
+    }
+
     @Test func theBriefComesOnceEachMorning() {
         let defaults = defaults(), store = BriefStore(defaults: defaults)
         let day = Calendar.current.startOfDay(for: now)
