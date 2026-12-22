@@ -51,7 +51,7 @@ final class PlayerStore {
                     Self.logger.error("The player bridge could not start: \(error)")
                 }
                 receive(.state(nil))
-                try? await Task.sleep(for: Self.restartDelay)
+                try? await Task.pause(for: Self.restartDelay)
             }
         }
     }
@@ -98,7 +98,7 @@ final class PlayerStore {
         }
         guard isLive, liveEnd == nil else { return }
         liveEnd = Task { [weak self, pauseTime] in
-            try? await Task.sleep(for: pauseTime)
+            try? await Task.pause(for: pauseTime)
             guard !Task.isCancelled, let self else { return }
             self.isLive = false
             self.liveEnd = nil

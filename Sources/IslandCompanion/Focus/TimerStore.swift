@@ -42,7 +42,7 @@ final class TimerStore {
         guard let current, !current.isPaused, show != nil else { return }
         waiting = Task { [weak self] in
             // The continuous clock keeps counting while the Mac sleeps.
-            try? await Task.sleep(for: .seconds(max(current.end.timeIntervalSinceNow, 0)), tolerance: .milliseconds(100), clock: .continuous)
+            try? await Task.pause(for: .seconds(max(current.end.timeIntervalSinceNow, 0)), tolerance: .milliseconds(100))
             guard !Task.isCancelled else { return }
             self?.finishIfDue(at: .now)
         }

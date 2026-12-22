@@ -53,7 +53,7 @@ final class LiveCenter {
             var ticks = 0
             while !Task.isCancelled {
                 let wait = Self.minute - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: Self.minute)
-                try? await Task.sleep(for: .seconds(wait + 0.05), tolerance: .milliseconds(200))
+                try? await Task.pause(for: .seconds(wait + 0.05), tolerance: .milliseconds(200))
                 guard let self else { return }
                 self.tick(to: .now, show: show)
                 ticks += 1
