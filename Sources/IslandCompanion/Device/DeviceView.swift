@@ -4,12 +4,32 @@ struct DeviceView: View {
     let store: DeviceStore
 
     var body: some View {
-        Group {
+        VStack(spacing: 8) {
             GeometryReader { proxy in
-                if let reading = store.reading { tiles(reading).environment(\.isShortTile, proxy.size.height < 160) }
+                if let reading = store.reading { tiles(reading).environment(\.isShortTile, proxy.size.height < 150) }
             }
+            if !store.accessories.isEmpty { accessories }
         }
         .task { await store.watch() }
+        .task { await store.watchAccessories() }
+    }
+
+    private var accessories: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                ForEach(store.accessories) { accessory in
+                    HStack(spacing: 5) {
+                        Image(systemName: accessory.symbol)
+                        Text(verbatim: accessory.name)
+                        if let charge = accessory.charge { Text(verbatim: percent(charge)).monospacedDigit().foregroundStyle(accessory.level.color ?? .white) }
+                    }
+                    .font(.system(size: 10.5, weight: .medium)).foregroundStyle(Theme.secondaryText)
+                    .padding(.horizontal, 9).frame(height: 20).pane(radius: 10)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .scrollIndicators(.never).frame(height: 20)
     }
 
     private func tiles(_ reading: DeviceReading) -> some View {

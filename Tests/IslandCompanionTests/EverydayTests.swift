@@ -74,3 +74,13 @@ private actor Counter {
     private(set) var count = 0
     func add() { count += 1 }
 }
+
+@Suite struct AccessoryTests {
+    @Test func readsConnectedDevicesAndTheirWeakestBattery() throws {
+        let report = #"{"SPBluetoothDataType":[{"controller_properties":{"x":"y"},"device_connected":[{"Magic Mouse":{"device_address":"A","device_minorType":"Mouse","device_batteryLevelMain":"85%"}},{"AirPods":{"device_address":"B","device_minorType":"Headphones","device_batteryLevelLeft":"9 %","device_batteryLevelRight":"70%","device_batteryLevelCase":"1%"}},{"Speaker":{}}]}]}"#
+        let list = try Accessory.list(from: Data(report.utf8))
+        #expect(list.map(\.name) == ["AirPods", "Magic Mouse", "Speaker"] && list.map(\.charge) == [0.09, 0.85, nil])
+        #expect(list[0].level == .critical && list[1].symbol == "computermouse")
+        #expect(try Accessory.list(from: Data(#"{"SPBluetoothDataType":[{}]}"#.utf8)).isEmpty)
+    }
+}
