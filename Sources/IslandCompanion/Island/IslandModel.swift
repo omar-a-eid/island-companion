@@ -57,6 +57,8 @@ final class IslandModel {
 
     @ObservationIgnored var willExpand: (() -> Void)?
     @ObservationIgnored var didCollapse: (() -> Void)?
+    /// Whether typing reaches the island. A draft left from earlier must not hold it open.
+    @ObservationIgnored var hasKeyboard: () -> Bool = { true }
     @ObservationIgnored private var isHovering = false
     @ObservationIgnored private var isAtTop = false
     @ObservationIgnored private(set) var pending: Task<Void, Never>?
@@ -182,7 +184,7 @@ final class IslandModel {
     private func scheduleClose() {
         schedule(after: isExpanded ? delays.close : delays.unpeek) { model in
             guard model.isExpanded else { return model.setPeeking(false) }
-            guard !model.isHovering, !model.isResizing, !model.isCapturing, model.draft.isEmpty else { return }
+            guard !model.isHovering, !model.isResizing, !model.isCapturing, model.draft.isEmpty || !model.hasKeyboard() else { return }
             model.collapse()
         }
     }

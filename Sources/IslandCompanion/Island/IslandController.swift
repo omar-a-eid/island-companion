@@ -35,6 +35,7 @@ final class IslandController {
             self.growWindow(to: self.model.geometry.closedSize(side: IslandGeometry.peekSide))
             self.fitWindowOnceSettled()
         }
+        model.hasKeyboard = { [panel] in panel.isKeyWindow }
         model.didCollapse = { [weak self] in self?.shrinkWindow() }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main

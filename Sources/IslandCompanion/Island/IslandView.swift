@@ -67,7 +67,10 @@ struct IslandView: View {
         .animation(morph, value: model.notice)
         .animation(morph, value: model.closedSide)
         .onChange(of: stores.live.near.map(\.source), initial: true) { old, new in stores.live.arrived(new, since: old) }
-        .onChange(of: stores.live.restSide, initial: true) { _, side in model.setRestSide(side) }
+        .onChange(of: stores.live.restSide, initial: true) { _, side in
+            // This runs during layout, and the window can only be resized after it.
+            Task { model.setRestSide(side) }
+        }
         .onChange(of: stores.appearance.hiddenPages, initial: true) { _, hidden in model.pages = IslandTab.allCases.filter { !hidden.contains($0) } }
         .onChange(of: model.notice) { _, notice in
             if let notice { AccessibilityNotification.Announcement([notice.title, notice.value, notice.detail ?? ""].joined(separator: ", ")).post() }

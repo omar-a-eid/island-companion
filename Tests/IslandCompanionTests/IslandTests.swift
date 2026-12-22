@@ -41,6 +41,18 @@ import Testing
         #expect(!model.isExpanded)
     }
 
+    @Test func aDraftLeftFromEarlierDoesNotHoldTheIslandOpen() async {
+        let model = IslandModel()
+        model.delays = .none
+        model.hasKeyboard = { false }
+        model.open(.tasks)
+        model.draft = "half a thought"
+        model.expand()
+        model.hoverChanged(false)
+        await model.pending?.value
+        #expect(!model.isExpanded && model.draft == "half a thought")
+    }
+
     @Test func passingOverQuicklyDoesNotOpen() async throws {
         let model = IslandModel()
         model.hoverChanged(true)
