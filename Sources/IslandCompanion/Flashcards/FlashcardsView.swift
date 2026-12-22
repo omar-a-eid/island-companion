@@ -31,6 +31,7 @@ struct FlashcardsView: View {
                     IconButton(title: "Import cards", symbol: "square.and.arrow.down", action: chooseFile)
                 }
             }
+            if card != nil, let result = store.importResult { importMessage(result).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondaryText) }
             if store.hasFailed { FailureNote(text: "Cards could not be saved") }
         }
     }
@@ -107,16 +108,12 @@ struct FlashcardsView: View {
         VStack(spacing: 6) {
             Text(store.cards.isEmpty ? "No cards yet" : "All done for now").font(.system(size: 14, weight: .semibold))
             Group {
-                switch store.importResult {
-                case .added(let count): Text("\(count) cards added")
-                case .nothingNew: Text("Those cards are already here")
-                case .failed: Text("That file could not be read as cards").foregroundStyle(.orange)
-                case nil:
-                    if let next = store.nextDue(after: now) {
-                        Text("Next card \(DayTime.label(next, isAllDay: false))")
-                    } else {
-                        Text("Drop a JSON file or an Anki text export here.")
-                    }
+                if let result = store.importResult {
+                    importMessage(result)
+                } else if let next = store.nextDue(after: now) {
+                    Text("Next card \(DayTime.label(next, isAllDay: false))")
+                } else {
+                    Text("Drop a JSON file or an Anki text export here.")
                 }
             }
             .font(.system(size: 12)).foregroundStyle(Theme.secondaryText)
@@ -126,6 +123,14 @@ struct FlashcardsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .pane(radius: Theme.innerCorner)
+    }
+
+    @ViewBuilder private func importMessage(_ result: FlashcardStore.ImportResult) -> some View {
+        switch result {
+        case .added(let count): Text("\(count) cards added")
+        case .nothingNew: Text("Those cards are already here")
+        case .failed: Text("That file could not be read as cards").foregroundStyle(.orange)
+        }
     }
 
     private func add() {

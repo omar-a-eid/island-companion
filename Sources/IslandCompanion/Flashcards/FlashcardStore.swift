@@ -38,7 +38,7 @@ final class FlashcardStore {
 
     func answer(_ card: Flashcard, _ answer: Answer, at now: Date = .now) {
         guard let next = try? plan.next(card, answer, at: now), replace(next) else { return }
-        lastAnswered = card
+        (lastAnswered, importResult) = (card, nil)
     }
 
     /// How long until the card would return for each answer.

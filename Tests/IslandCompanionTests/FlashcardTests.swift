@@ -20,6 +20,18 @@ import Testing
         #expect(store.due(at: now) == [card])
     }
 
+
+    @Test func theImportResultGoesAwayWithTheNextAnswer() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = FlashcardStore(folder: folder), file = folder.appending(path: "cards.json")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(#"[{"q":"b","a":"c"}]"#.utf8).write(to: file)
+        store.importCards(from: file)
+        #expect(store.importResult == .added(1))
+        store.answer(store.cards[0], .good)
+        #expect(store.importResult == nil)
+    }
+
     @Test func importingTwiceKeepsProgress() throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = FlashcardStore(folder: folder)
