@@ -7,7 +7,8 @@ enum Snapshots {
     static func write(to folder: URL) {
         let suite = "snapshots-\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suite) else { return NSApp.terminate(nil) }
-        let stores = Stores(defaults: defaults)
+        let stores = Stores(defaults: defaults, folder: URL.temporaryDirectory.appending(path: suite))
+        _ = stores.cards.add([Flashcard(front: "What is the capital of Oman?", back: "Muscat", deck: "Geography"), Flashcard(front: "ما أركان الإسلام؟", back: "خمسة", deck: "عام")])
         let island = IslandController(stores: stores)
         let model = island.model
         island.start(watching: false)

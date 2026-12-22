@@ -120,6 +120,7 @@ struct IslandView: View {
         case .nowPlaying: NowPlayingView(store: stores.player, volume: stores.volume)
         case .prayer: PrayerView(store: stores.prayer) { SettingsWindow.show(stores, page: .prayer) }
         case .tasbeeh: TasbeehView(store: stores.tasbeeh)
+        case .cards: FlashcardsView(store: stores.cards, draft: model.binding(forDraftOf: tab))
         case .device: DeviceView(store: stores.device)
         case .appearance: AppearanceView(store: stores.appearance) { SettingsWindow.show(stores) }
         }
@@ -155,29 +156,22 @@ struct IslandView: View {
 
     private var shownTabs: [IslandTab] { model.pages.filter { $0 != .appearance } }
 
+    /// Pages fill the side before the notch, then continue after it.
     private var topBar: some View {
-        let ear = (model.size.width - model.geometry.notchSize.width) / 2 - 24
+        let tabs = shownTabs
+        let ear = (model.size.width - model.geometry.notchSize.width) / 2 - 30
+        let first = (tabs.count + 2) / 2
+        let width = min(ear / CGFloat(max(first, tabs.count - first + 1)), 34)
         return HStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(shownTabs, id: \.self) { tabButton($0, width: min(ear / CGFloat(shownTabs.count), 34)) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 0) { ForEach(tabs.prefix(first), id: \.self) { tabButton($0, width: width) } }
+                .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: model.geometry.notchSize.width)
-            HStack(spacing: 6) {
-                if model.tab == .overview {
-                    ViewThatFits(in: .horizontal) {
-                        DeviceSummary(store: stores.device)
-                        Color.clear.frame(width: 0, height: 0)
-                    }
-                }
-                if model.tab == .tasbeeh {
-                    Text("Today \(stores.tasbeeh.todayTotal)").monospacedDigit().foregroundStyle(Theme.secondaryText)
-                }
-                tabButton(.appearance, width: 32)
+            HStack(spacing: 0) {
+                ForEach(tabs.dropFirst(first), id: \.self) { tabButton($0, width: width) }
+                tabButton(.appearance, width: width)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .font(.system(size: 12, weight: .semibold, design: .rounded))
         .padding(.horizontal, 24)
         .animation(reduceMotion ? nil : .spring(duration: 0.32, bounce: 0), value: model.tab)
     }
@@ -210,6 +204,7 @@ extension IslandTab {
         switch self {
         case .prayer: "moon.stars"
         case .tasbeeh: "circle.hexagonpath"
+        case .cards: "rectangle.on.rectangle.angled"
         case .device: "cpu"
         case .appearance: "paintpalette"
         case .overview: "square.grid.2x2"
@@ -224,6 +219,7 @@ extension IslandTab {
         switch self {
         case .prayer: "Prayer times"
         case .tasbeeh: "Tasbeeh"
+        case .cards: "Flashcards"
         case .device: "This Mac"
         case .appearance: "Appearance"
         case .overview: "Overview"

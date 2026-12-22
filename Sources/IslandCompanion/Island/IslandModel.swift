@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 
 enum IslandTab: String, Codable, CaseIterable {
-    case overview, tasks, calendar, notes, nowPlaying, prayer, tasbeeh, device, appearance
+    case overview, tasks, calendar, notes, nowPlaying, prayer, tasbeeh, cards, device, appearance
 
     static let main = allCases.filter { $0 != .appearance }
 }

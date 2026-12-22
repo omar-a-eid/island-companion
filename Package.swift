@@ -8,9 +8,14 @@ let package = Package(
         .executable(name: "IslandCompanion", targets: ["IslandCompanion"]),
         .library(name: "PlayerBridge", type: .dynamic, targets: ["PlayerBridge"])
     ],
-    dependencies: [.package(url: "https://github.com/batoulapps/adhan-swift.git", exact: "1.5.0")],
+    dependencies: [
+        .package(url: "https://github.com/batoulapps/adhan-swift.git", exact: "1.5.0"),
+        .package(url: "https://github.com/open-spaced-repetition/swift-fsrs.git", exact: "6.0.0")
+    ],
     targets: [
-        .executableTarget(name: "IslandCompanion", dependencies: [.product(name: "Adhan", package: "adhan-swift")]),
+        .executableTarget(name: "IslandCompanion", dependencies: [
+            .product(name: "Adhan", package: "adhan-swift"), .product(name: "FSRS", package: "swift-fsrs")
+        ]),
         .target(name: "PlayerBridge", linkerSettings: [.linkedFramework("Foundation"), .linkedFramework("ImageIO")]),
         .testTarget(name: "IslandCompanionTests", dependencies: ["IslandCompanion"])
     ]

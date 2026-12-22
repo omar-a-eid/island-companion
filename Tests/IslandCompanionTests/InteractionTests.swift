@@ -105,7 +105,7 @@ import Testing
         let suite = "window-tests"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let island = IslandController(stores: Stores(defaults: defaults))
+        let island = IslandController(stores: Stores(defaults: defaults, folder: URL.temporaryDirectory.appending(path: suite)))
         defer { island.panel.close() }
         island.settleTime = .zero
         island.start(watching: false)

@@ -11,8 +11,10 @@ struct Stores {
     let live: LiveCenter
     let notes: NotesStore
     let tasbeeh: TasbeehStore
+    let cards: FlashcardStore
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, folder: URL = AppFolder.url) {
+        cards = FlashcardStore(folder: folder)
         appearance = AppearanceStore(defaults: defaults)
         notes = NotesStore(defaults: defaults)
         tasbeeh = TasbeehStore(defaults: defaults)
