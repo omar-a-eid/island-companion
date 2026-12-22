@@ -18,7 +18,17 @@ cd island-companion
 
 This builds the app on your Mac, puts it in Applications and opens it. To update, run `git pull && ./install.sh`.
 
-It is developed on an Apple silicon Mac with a notch. Without a notch it draws a small island at the top of the screen. Intel Macs are untested.
+### With an AI assistant
+
+Paste this into Claude Code, Codex or another assistant that can run commands on your Mac:
+
+```
+Install Island Companion on this Mac from https://github.com/omar-a-eid/island-companion. Read its AGENTS.md first.
+```
+
+### Which Macs
+
+It is developed on an Apple silicon Mac with a notch and a recent macOS. Without a notch it draws a small island at the top of the screen. Macs without a notch, macOS 15 and Intel Macs are untested: please report what you find.
 
 ## Use
 

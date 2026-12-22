@@ -1,0 +1,19 @@
+# Island Companion: instructions for AI assistants
+
+A native macOS app (Swift 6, SwiftUI, Swift Package Manager) that turns the notch into a dynamic island.
+
+## Install it for someone
+
+1. Check that `sw_vers -productVersion` is 15 or later and that Xcode 26 or newer is in `/Applications`. If Xcode is missing, ask the person to install it from the App Store and open it once. It is a large download; do not start it for them.
+2. Clone the repository to a folder they agree to, then run `./install.sh` in it. It puts the app in `/Applications` and opens it. Without write access there, use `./install.sh ~/Applications` after creating that folder.
+3. Never use `sudo`, and do not change Gatekeeper or privacy settings. The app does not need either.
+4. Tell them to point at the notch, choose a city in Settings (menu bar icon), and click Connect on Tasks, Calendar and Notes. Only they can allow the permission prompts.
+
+To update: `git pull && ./install.sh`. To uninstall, follow the README.
+
+## Change the code
+
+- `swift test` runs the tests; `./run.sh` builds and opens the app from `dist/`.
+- Add every text to both `Resources/en.lproj` and `Resources/ar.lproj`, and check the layout right to left.
+- The closed island stays solid black and at the notch's height.
+- Keep it offline: no network requests, analytics or location services.
