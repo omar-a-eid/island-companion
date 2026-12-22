@@ -28,7 +28,7 @@ cd island-companion
 ./install.sh
 ```
 
-This builds the app on your Mac, puts it in Applications and opens it. To update, run `git pull && ./install.sh`.
+This builds the app on your Mac, puts it in Applications and opens it, without the first-time block. To update, run `git pull && ./install.sh`.
 
 ### With an AI assistant
 
@@ -104,11 +104,10 @@ If you connect an AI assistant, what it reads goes to the company that runs it. 
 
 ## Good to know
 
-- **Permissions after an update:** the app is signed on your own Mac, without a paid Apple certificate, so macOS may ask for access again.
+- **Permissions after an update:** the app has no paid Apple certificate, so macOS may ask for access again.
 - **Prayer times** can differ from your mosque by a few minutes. You can choose the method and adjust each prayer.
 - **Now playing and exact temperatures** use parts of macOS that Apple does not document, so a macOS update could stop them. The rest would keep working.
 - **Other apps' notifications** can't be shown: macOS gives apps no public way to read them.
-
 - **Weather** uses Open-Meteo's free service, which is for non-commercial use.
 
 ## If something goes wrong
@@ -117,7 +116,7 @@ If you connect an AI assistant, what it reads goes to the company that runs it. 
 - **The install stops with an error about Xcode:** open Xcode once, accept its licence and let it finish installing, then run `./install.sh` again.
 - **Tasks, Calendar or Notes stay empty:** allow Island Companion in System Settings > Privacy & Security, under Reminders, Calendars or Automation, then open the app again.
 - **No prayer times:** choose your city in Settings.
-- **Anything else:** [open an issue](https://github.com/omar-a-eid/island-companion/issues) with your Mac model, macOS version and the last lines from Terminal.
+- **Anything else:** [open an issue](https://github.com/omar-a-eid/island-companion/issues) with your Mac model, your macOS version and what you saw. If you built it yourself, add the last lines from Terminal.
 
 ## Uninstall
 
