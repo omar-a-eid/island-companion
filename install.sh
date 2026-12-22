@@ -7,6 +7,6 @@ FOLDER="${1:-/Applications}"
 ./build.sh
 pkill -x IslandCompanion || true
 rm -rf "$FOLDER/Island Companion.app"
-ditto "dist/Island Companion.app" "$FOLDER/Island Companion.app"
+mv "dist/Island Companion.app" "$FOLDER/"
 open "$FOLDER/Island Companion.app"
 echo "Installed. Point at the notch to begin; settings are in the menu bar icon."
