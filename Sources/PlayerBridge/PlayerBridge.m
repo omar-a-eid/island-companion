@@ -35,6 +35,11 @@ static id infoValue(NSDictionary *info, NSString *key) {
     return info[[@"kMRMediaRemoteNowPlayingInfo" stringByAppendingString:key]];
 }
 
+/// Live streams can report an endless duration, and JSON has no way to write one.
+static NSNumber *finiteNumber(id value) {
+    return [value isKindOfClass:NSNumber.class] && isfinite([value doubleValue]) ? value : nil;
+}
+
 static NSData *thumbnail(NSData *image) {
     CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)image, NULL);
     if (!source) return nil;
@@ -85,8 +90,8 @@ static void refresh(void) {
             state[@"title"] = title;
             state[@"artist"] = artist.length ? artist : nil;
             state[@"track"] = [NSString stringWithFormat:@"%@|%@|%@", title, artist ?: @"", infoValue(info, @"Album") ?: @""];
-            state[@"duration"] = infoValue(info, @"Duration");
-            state[@"elapsed"] = infoValue(info, @"ElapsedTime");
+            state[@"duration"] = finiteNumber(infoValue(info, @"Duration"));
+            state[@"elapsed"] = finiteNumber(infoValue(info, @"ElapsedTime"));
             state[@"measuredAt"] = [infoValue(info, @"Timestamp") isKindOfClass:NSDate.class] ? @([infoValue(info, @"Timestamp") timeIntervalSince1970]) : nil;
             state[@"isPlaying"] = @([requestClass localIsPlaying]);
             state[@"bundleID"] = [client parentApplicationBundleIdentifier] ?: [client bundleIdentifier];

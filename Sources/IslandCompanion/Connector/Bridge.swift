@@ -14,7 +14,6 @@ enum Bridge {
     }
 
     static func run(_ mode: String) -> Never {
-        signal(SIGPIPE, SIG_IGN)
         mode == "hook" ? hook() : mcp()
     }
 

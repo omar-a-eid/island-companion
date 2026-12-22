@@ -3,6 +3,8 @@ import SwiftUI
 @main
 enum Main {
     static func main() {
+        // Writing to a helper that has just quit would otherwise end the app; now the write only fails.
+        signal(SIGPIPE, SIG_IGN)
         if let mode = CommandLine.arguments.dropFirst().first, ["mcp", "hook"].contains(mode) { Bridge.run(mode) }
         IslandCompanionApp.main()
     }
