@@ -37,7 +37,7 @@ struct IslandView: View {
                     .transition(contentTransition)
             } else if !isResting {
                 ClosedView(
-                    center: stores.live, player: stores.player, isPeeking: model.isPeeking, notchWidth: model.geometry.notchSize.width,
+                    center: stores.live, player: stores.player, timers: stores.timers, isPeeking: model.isPeeking, notchWidth: model.geometry.notchSize.width,
                     open: { page in page.map(model.expand(to:)) ?? model.expand() })
                     .frame(width: size.width, height: size.height)
                     .transition(contentTransition)
@@ -48,6 +48,14 @@ struct IslandView: View {
         .overlay { edge }
         .shadow(color: .black.opacity(model.isExpanded ? 0.45 : 0), radius: 16, y: 6)
         .contentShape(shape)
+        .dropDestination(for: URL.self) { urls, _ in
+            stores.shelf.add(urls)
+            return urls.contains(where: \.isFileURL)
+        } isTargeted: { isTargeted in
+            // The pointer sends no hover events while it drags something.
+            if isTargeted, !model.isExpanded { model.expand(to: .shelf) }
+            model.hoverChanged(isTargeted)
+        }
         .onHover { hovering in
             isHovering = hovering
             model.hoverChanged(hovering)
@@ -121,6 +129,8 @@ struct IslandView: View {
         case .prayer: PrayerView(store: stores.prayer) { SettingsWindow.show(stores, page: .prayer) }
         case .tasbeeh: TasbeehView(store: stores.tasbeeh)
         case .cards: FlashcardsView(store: stores.cards, draft: model.binding(forDraftOf: tab))
+        case .focus: FocusView(stores: stores, draft: model.binding(forDraftOf: tab), cardDraft: model.binding(forDraftOf: .cards))
+        case .shelf: ShelfView(shelf: stores.shelf, clipboard: stores.clipboard, search: model.binding(forDraftOf: tab))
         case .device: DeviceView(store: stores.device)
         case .appearance: AppearanceView(store: stores.appearance) { SettingsWindow.show(stores) }
         }
@@ -204,6 +214,8 @@ extension IslandTab {
         switch self {
         case .prayer: "moon.stars"
         case .tasbeeh: "circle.hexagonpath"
+        case .focus: "timer"
+        case .shelf: "tray"
         case .cards: "rectangle.on.rectangle.angled"
         case .device: "cpu"
         case .appearance: "paintpalette"
@@ -219,6 +231,8 @@ extension IslandTab {
         switch self {
         case .prayer: "Prayer times"
         case .tasbeeh: "Tasbeeh"
+        case .focus: "Focus and timers"
+        case .shelf: "Files and clipboard"
         case .cards: "Flashcards"
         case .device: "This Mac"
         case .appearance: "Appearance"

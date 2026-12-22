@@ -4,6 +4,7 @@ import SwiftUI
 struct ClosedView: View {
     let center: LiveCenter
     let player: PlayerStore
+    let timers: TimerStore
     let isPeeking: Bool
     let notchWidth: CGFloat
     let open: (IslandTab?) -> Void
@@ -53,6 +54,12 @@ struct ClosedView: View {
                 SoundBars(color: NSColor(player.tint ?? accent), isMoving: player.current?.isPlaying == true && !reduceMotion).frame(width: 15, height: 12)
             }
             if isPeeking || center.preferences.rest == .buttons { playerButtons }
+        } else if let countdown = activity.countdown {
+            CountdownText(countdown: countdown).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.85))
+            if isPeeking {
+                button(countdown.isPaused ? "Resume" : "Pause", countdown.isPaused ? "play.fill" : "pause.fill", action: timers.togglePause)
+                button("Stop", "stop.fill", action: timers.stop)
+            }
         } else if let date = activity.date {
             Text(verbatim: isPeeking ? TimeLabel.relative(date, now: center.now) : TimeLabel.minutes(date, now: center.now))
                 .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(.white.opacity(0.85))

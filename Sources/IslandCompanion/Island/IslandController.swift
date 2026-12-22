@@ -54,6 +54,11 @@ final class IslandController {
             watcher.start()
             stores.player.start()
             stores.live.start { [model] in model.show($0) }
+            stores.clipboard.start()
+            stores.timers.start { [model] in
+                NSSound(named: "Glass")?.play()
+                model.show($0)
+            }
         }
         place(expanded: false)
         panel.orderFrontRegardless()

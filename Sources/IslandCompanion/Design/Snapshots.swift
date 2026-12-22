@@ -8,6 +8,7 @@ enum Snapshots {
         let suite = "snapshots-\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suite) else { return NSApp.terminate(nil) }
         let stores = Stores(defaults: defaults, folder: URL.temporaryDirectory.appending(path: suite))
+        stores.shelf.add([URL(filePath: "/System/Applications/Notes.app"), URL(filePath: "/System/Applications/Calendar.app"), URL(filePath: "/System/Library/CoreServices/DefaultDesktop.heic")])
         _ = stores.cards.add([Flashcard(front: "What is the capital of Oman?", back: "Muscat", deck: "Geography"), Flashcard(front: "ما أركان الإسلام؟", back: "خمسة", deck: "عام")])
         let island = IslandController(stores: stores)
         let model = island.model
@@ -63,7 +64,16 @@ enum Snapshots {
         stores.appearance.surface = .black
         save("overview-black", island.panel, backdrop, folder)
         stores.appearance.surface = .glass
+        stores.timers.begin(Countdown(.focus, minutes: 25, title: "Send the invoice", now: .now - 400))
+        model.expand(to: .focus)
+        save("focus-running", island.panel, backdrop, folder)
+        stores.timers.begin(Countdown(.rest, minutes: 5, now: .now))
+        save("focus-break", island.panel, backdrop, folder)
+        stores.timers.begin(Countdown(.timer, minutes: 12, title: "Tea", now: .now))
         model.collapse()
+        RunLoop.main.run(until: .now + 0.7)
+        save("rest-timer", island.panel, backdrop, folder)
+        stores.timers.stop()
         RunLoop.main.run(until: .now + 0.7)
         print("rest window:", island.panel.frame)
         for style in [LiveRest.icons, .buttons] {
@@ -174,7 +184,7 @@ enum Snapshots {
 
     // The SDK hides this call, but it still composites a process's own windows without screen recording access.
     private static func save(_ name: String, _ panel: NSPanel, _ backdrop: NSWindow, _ folder: URL) {
-        RunLoop.main.run(until: .now + 0.55)
+        RunLoop.main.run(until: .now + 0.8)
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray") else { return print("no capture") }
         var ids = [panel, backdrop].map { UnsafeRawPointer(bitPattern: $0.windowNumber) }
         guard let list = CFArrayCreate(nil, &ids, ids.count, nil),

@@ -10,6 +10,7 @@ final class LiveCenter {
     private static let agendaRefresh = 30
     private static let iconSide: CGFloat = 44
     private static let buttonsSide: CGFloat = 72
+    private static let countdownSide: CGFloat = 62
 
     var preferences: LivePreferences { didSet { defaults.set(try? JSONEncoder().encode(preferences), forKey: Self.key) } }
     private(set) var now = Date.now
@@ -19,15 +20,16 @@ final class LiveCenter {
     @ObservationIgnored private let player: PlayerStore
     @ObservationIgnored private let agenda: AgendaStore
     @ObservationIgnored private let prayer: PrayerStore
+    @ObservationIgnored private let timers: TimerStore
 
-    init(defaults: UserDefaults, player: PlayerStore, agenda: AgendaStore, prayer: PrayerStore) {
-        (self.defaults, self.player, self.agenda, self.prayer) = (defaults, player, agenda, prayer)
+    init(defaults: UserDefaults, player: PlayerStore, agenda: AgendaStore, prayer: PrayerStore, timers: TimerStore) {
+        (self.defaults, self.player, self.agenda, self.prayer, self.timers) = (defaults, player, agenda, prayer, timers)
         preferences = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(LivePreferences.self, from: $0) } ?? LivePreferences()
     }
 
     private var schedule: LiveSchedule {
         LiveSchedule(
-            preferences: preferences, isMusicOn: player.isLive, hasMusic: player.current != nil, prayers: prayer.moments(around: now),
+            preferences: preferences, countdown: timers.current, isMusicOn: player.isLive, hasMusic: player.current != nil, prayers: prayer.moments(around: now),
             tasks: agenda.tasks, events: agenda.events)
     }
 
@@ -38,6 +40,7 @@ final class LiveCenter {
 
     var restSide: CGFloat {
         guard preferences.rest != .notch, let activity = selected(from: near) else { return 0 }
+        if activity.source == .timer { return Self.countdownSide }
         return activity.source == .music && preferences.rest == .buttons ? Self.buttonsSide : Self.iconSide
     }
 

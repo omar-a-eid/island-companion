@@ -51,8 +51,8 @@ struct EntryField: View {
     let submit: () -> Void
 
     var body: some View {
-        TextField(text: $text) { Text(prompt) }
-            .labelsHidden()
+        TextField(text: $text) { EmptyView() }
+            .accessibilityLabel(prompt)
             .textFieldStyle(.plain)
             .font(.system(size: 14))
             // The system placeholder is too faint on glass.

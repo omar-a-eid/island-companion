@@ -61,6 +61,7 @@ private struct LiveSettings: View {
                 Toggle("Next prayer", isOn: shows(.prayer))
                 Toggle("Tasks", isOn: shows(.task))
                 Toggle("Calendar events", isOn: shows(.event))
+                Toggle("Timers", isOn: shows(.timer))
             }
             Section {
                 Picker("The rest of the time", selection: $live.preferences.rest) {

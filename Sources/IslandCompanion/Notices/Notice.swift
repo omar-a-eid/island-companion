@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Notice: Equatable, Sendable {
-    enum Kind: Hashable, Sendable { case heat, processor, memory, battery, charging, prayer, task, event }
+    enum Kind: Hashable, Sendable { case heat, processor, memory, battery, charging, prayer, task, event, timer }
 
     let kind: Kind
     let level: Level
@@ -23,6 +23,7 @@ struct Notice: Equatable, Sendable {
         case .prayer: .prayer
         case .task: .tasks
         case .event: .calendar
+        case .timer: .focus
         case .heat, .processor, .memory, .battery, .charging: .device
         }
     }
@@ -37,6 +38,7 @@ struct Notice: Equatable, Sendable {
         case .prayer: customSymbol ?? "moon.stars"
         case .task: "checkmark.circle"
         case .event: "calendar"
+        case .timer: customSymbol ?? "timer"
         }
     }
 }

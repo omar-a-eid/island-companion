@@ -2,7 +2,7 @@ import Foundation
 
 /// Something the closed island can show beside the notch.
 enum LiveSource: String, Codable, CaseIterable {
-    case music, prayer, task, event
+    case music, prayer, task, event, timer
 
     var tab: IslandTab {
         switch self {
@@ -10,6 +10,7 @@ enum LiveSource: String, Codable, CaseIterable {
         case .prayer: .prayer
         case .task: .tasks
         case .event: .calendar
+        case .timer: .focus
         }
     }
 }
@@ -32,6 +33,7 @@ struct LiveActivity: Equatable, Identifiable {
     var date: Date?
     var timeZone = TimeZone.current
     var joinURL: URL?
+    var countdown: Countdown?
 
     var id: LiveSource { source }
 }
@@ -48,6 +50,7 @@ struct LiveSchedule {
     private static let tooLate: TimeInterval = 5 * 60
 
     var preferences = LivePreferences()
+    var countdown: Countdown?
     var isMusicOn = false
     /// Also true for a song paused a while ago, which pointing at the notch can resume.
     var hasMusic = false
@@ -57,7 +60,7 @@ struct LiveSchedule {
 
     /// Happening now or within half an hour.
     func near(at now: Date) -> [LiveActivity] {
-        shown([isMusicOn ? LiveActivity(source: .music) : nil, prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead)])
+        shown([timer, isMusicOn ? LiveActivity(source: .music) : nil, prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead)])
     }
 
     /// Everything worth a look: what is near first, then what comes next.
@@ -65,6 +68,10 @@ struct LiveSchedule {
         let near = near(at: now)
         let next = shown([hasMusic ? LiveActivity(source: .music) : nil, prayer(at: now, within: Self.day), task(at: now, within: Self.day) ?? overdue(at: now), event(at: now, within: Self.day)])
         return near + next.filter { item in !near.contains { $0.source == item.source } }
+    }
+
+    private var timer: LiveActivity? {
+        countdown.map { LiveActivity(source: .timer, title: $0.name, symbol: $0.symbol, countdown: $0) }
     }
 
     private func shown(_ activities: [LiveActivity?]) -> [LiveActivity] {

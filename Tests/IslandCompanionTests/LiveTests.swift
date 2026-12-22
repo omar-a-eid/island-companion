@@ -46,7 +46,7 @@ import Testing
         let defaults = try #require(UserDefaults(suiteName: "live-tests"))
         defer { defaults.removePersistentDomain(forName: "live-tests") }
         let player = PlayerStore(), agenda = AgendaStore()
-        let center = LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: PrayerStore(defaults: defaults))
+        let center = LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: PrayerStore(defaults: defaults), timers: TimerStore(defaults: defaults))
         player.receive(.state(NowPlaying(title: "Song", track: "a", isPlaying: true)))
         agenda.loadSample(tasks: [TaskItem(id: "1", title: "Task", due: .now + 600)], events: [])
         func selected() -> LiveSource? { center.selected(from: center.all)?.source }
@@ -60,6 +60,6 @@ import Testing
         #expect(center.restSide == 0)
         center.preferences.hidden = [.music]
         #expect(selected() == .task)
-        #expect(LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: PrayerStore(defaults: defaults)).preferences == center.preferences)
+        #expect(LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: PrayerStore(defaults: defaults), timers: TimerStore(defaults: defaults)).preferences == center.preferences)
     }
 }
