@@ -50,7 +50,7 @@ It is developed on an Apple silicon Mac with a notch and a recent macOS. Without
 | Tasbeeh | A counter for after prayer or a single phrase |
 | Flashcards | Spaced repetition with FSRS. Type "question = answer", or import JSON or an Anki text export. |
 | Focus and timers | Focus sessions with breaks, and timers such as "10 tea" |
-| Files and clipboard | Drag files to the notch to keep them at hand or AirDrop them. Clipboard history is off until you turn it on. |
+| Files and clipboard | Drag files to the notch to keep them at hand or AirDrop them. Clipboard history keeps text only, and is off until you turn it on. |
 | Claude | Claude Code sessions that are working, waiting for you or finished, and short questions to Claude |
 | This Mac | Processor, memory, heat, storage, battery, network and Bluetooth devices, with warnings |
 
@@ -79,7 +79,7 @@ The plugin also shows your sessions beside the notch. It passes on only the sess
 
 It has been tried with Claude Code. Codex and Claude Desktop are untested.
 
-**Ask Claude** answers short questions in the island. It needs your own [Claude API key](https://platform.claude.com/settings/keys), and Anthropic charges your API account for each question.
+**Ask Claude** answers short questions in the island. It needs your own [Claude API key](https://platform.claude.com/settings/keys), and Anthropic charges your API account for each question. It uses Claude Opus 5.6, which an account with zero data retention cannot use; if the model declines a question, Anthropic may answer with another Claude model.
 
 ## Privacy
 
