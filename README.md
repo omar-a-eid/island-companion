@@ -8,6 +8,18 @@ A dynamic island for the Mac's notch: music, tasks, calendar, notes, flashcards,
 
 ## Install
 
+### Download
+
+For Apple silicon Macs (M1 or later) with macOS 15 or later. Xcode is not needed.
+
+1. Download **[Island-Companion.zip](https://github.com/omar-a-eid/island-companion/releases/latest/download/Island-Companion.zip)** and open it to unzip it.
+2. Move **Island Companion** to your Applications folder, then open it.
+3. macOS blocks it the first time, because it is not signed with a paid Apple certificate. Close the message, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+To update, quit the app, download it again and replace the old copy. macOS may then ask for its permissions again.
+
+### Build it yourself
+
 You need macOS 15 or later and [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or newer, which is free. Open Xcode once after installing it. The smaller Command Line Tools are not enough.
 
 ```sh
@@ -101,6 +113,7 @@ If you connect an AI assistant, what it reads goes to the company that runs it. 
 
 ## If something goes wrong
 
+- **macOS says it can't check the app:** that is the block described under [Download](#download). Click **Open Anyway** in System Settings > Privacy & Security, or build the app yourself.
 - **The install stops with an error about Xcode:** open Xcode once, accept its licence and let it finish installing, then run `./install.sh` again.
 - **Tasks, Calendar or Notes stay empty:** allow Island Companion in System Settings > Privacy & Security, under Reminders, Calendars or Automation, then open the app again.
 - **No prayer times:** choose your city in Settings.

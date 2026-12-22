@@ -4,7 +4,7 @@ A native macOS app (Swift 6, SwiftUI, Swift Package Manager) that turns the notc
 
 ## Install it for someone
 
-1. Check that `sw_vers -productVersion` is 15 or later and that Xcode 26 or newer is in `/Applications`. If Xcode is missing, ask the person to install it from the App Store and open it once. It is a large download; do not start it for them.
+1. Check that `sw_vers -productVersion` is 15 or later and that Xcode 26 or newer is in `/Applications`. If Xcode is missing, offer two choices: the ready-made download under Install in README.md, which the person opens and allows themselves, or installing Xcode from the App Store and opening it once. It is a large download; do not start it for them.
 2. Clone the repository to a folder they agree to, then run `./install.sh` in it. It puts the app in `/Applications` and opens it. Without write access there, use `./install.sh ~/Applications` after creating that folder.
 3. Never use `sudo`, and do not change Gatekeeper or privacy settings. The app does not need either.
 4. Tell them to point at the notch, choose a city in Settings (menu bar icon), and click Connect on Tasks, Calendar and Notes. Only they can allow the permission prompts.
