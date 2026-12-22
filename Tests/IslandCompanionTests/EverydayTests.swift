@@ -37,6 +37,9 @@ import Testing
         #expect(store.weather(at: place, now: now + 4 * 3600) == nil)
         store.isOn = false
         #expect(store.weather(at: place, now: now) == nil)
+        store.isOn = true
+        await store.refresh(at: place, now: now + 120)
+        #expect(store.weather(at: place, now: now + 120)?.high == 24)
     }
 
     @Test func theBriefComesOnceEachMorning() {

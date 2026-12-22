@@ -15,8 +15,14 @@ struct ShelfItem: Codable, Equatable, Identifiable {
 
     private init(id: UUID, bookmark: Data, url: URL) { (self.id, self.bookmark, self.url) = (id, bookmark, url) }
 
-    /// Follows the file after it was renamed or moved; nil once it is gone.
+    private var isOnMissingDisk: Bool {
+        let parts = url.pathComponents
+        return parts.count > 3 && parts[1] == "Volumes" && !FileManager.default.fileExists(atPath: "/Volumes/\(parts[2])")
+    }
+
+    /// Follows the file after it was renamed or moved; nil once it is gone. A file on an unplugged disk is only away.
     func resolved() -> ShelfItem? {
+        if isOnMissingDisk { return self }
         var isStale = false
         guard let url = try? URL(resolvingBookmarkData: bookmark, options: .withoutUI, bookmarkDataIsStale: &isStale),
               (try? url.checkResourceIsReachable()) == true else { return nil }

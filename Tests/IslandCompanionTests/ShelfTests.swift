@@ -22,6 +22,17 @@ import Testing
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: "contract.txt").path))
     }
 
+    @Test func keepsFilesOnAnUnpluggedDisk() throws {
+        let folder = URL.temporaryDirectory.appending(path: "shelf-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let saved: [[String: String]] = ["/Volumes/Unplugged-\(UUID().uuidString)/plan.pdf", "/Users/nobody/gone.pdf"].map {
+            ["id": UUID().uuidString, "bookmark": "", "url": URL(filePath: $0).absoluteString]
+        }
+        try JSONEncoder().encode(saved).write(to: folder.appending(path: "shelf.json"))
+        #expect(ShelfStore(folder: folder).items.map(\.url.lastPathComponent) == ["plan.pdf"])
+    }
+
     private func withClipboard(isOn: Bool = true, _ body: (ClipboardStore, NSPasteboard) -> Void) {
         let suite = "clips-\(UUID().uuidString)"
         let (defaults, pasteboard) = (UserDefaults(suiteName: suite)!, NSPasteboard.withUniqueName())

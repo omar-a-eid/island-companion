@@ -13,7 +13,7 @@ final class WeatherStore {
     var isOn: Bool {
         didSet {
             defaults.set(isOn, forKey: Self.key)
-            if !isOn { loaded = nil }
+            if !isOn { (loaded, lastTry) = (nil, nil) }
         }
     }
     private var loaded: (weather: Weather, place: PrayerPlace, at: Date)?
