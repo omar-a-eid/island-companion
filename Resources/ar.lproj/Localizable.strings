@@ -1,6 +1,5 @@
 "Tasbeeh" = "التسبيح";
 "of %lld" = "من %lld";
-"Today %lld" = "اليوم %lld";
 "Count %@" = "تسبيح: %@";
 "After prayer, complete" = "أذكار بعد الصلاة، اكتملت";
 "After prayer, %lld of %lld" = "بعد الصلاة، %lld من %lld";
@@ -87,7 +86,6 @@
 "Forward 10 seconds" = "تقديم 10 ثوانٍ";
 "Position" = "الموضع";
 "Volume" = "مستوى الصوت";
-"Off" = "إيقاف";
 "All settings" = "كل الإعدادات";
 "Settings…" = "الإعدادات…";
 "Island Companion Settings" = "إعدادات رفيق النوتش";
@@ -283,3 +281,4 @@
 "Copy" = "نسخ";
 "Stopped with an error" = "توقفت بسبب خطأ";
 "Claude stopped with an error" = "توقف Claude بسبب خطأ";
+"Times are calculated on this Mac." = "تُحسب المواقيت على هذا الجهاز.";

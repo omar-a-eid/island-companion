@@ -73,12 +73,15 @@ enum Snapshots {
         model.drag(to: 260)
         save("mid-swipe", island.panel, backdrop, folder)
         model.endDrag(velocity: 0)
-        model.isResizing = false
         stores.appearance.accent = .custom(hue: 0.93)
         model.open(.overview)
         save("overview-custom", island.panel, backdrop, folder)
+        model.open(.appearance)
+        save("appearance-custom", island.panel, backdrop, folder)
+        model.open(.overview)
         stores.appearance.surface = .black
         save("overview-black", island.panel, backdrop, folder)
+        model.isResizing = false
         stores.appearance.surface = .glass
         stores.timers.begin(Countdown(.focus, minutes: 25, title: "Send the invoice", now: .now - 400))
         model.expand(to: .focus)

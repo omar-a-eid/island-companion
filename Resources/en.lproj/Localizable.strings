@@ -1,6 +1,5 @@
 "Tasbeeh" = "Tasbeeh";
 "of %lld" = "of %lld";
-"Today %lld" = "Today %lld";
 "Count %@" = "Count %@";
 "After prayer, complete" = "After prayer, complete";
 "After prayer, %lld of %lld" = "After prayer, %lld of %lld";
@@ -87,7 +86,6 @@
 "Forward 10 seconds" = "Forward 10 seconds";
 "Position" = "Position";
 "Volume" = "Volume";
-"Off" = "Off";
 "All settings" = "All settings";
 "Settings…" = "Settings…";
 "Island Companion Settings" = "Island Companion Settings";
@@ -283,3 +281,4 @@
 "Copy" = "Copy";
 "Stopped with an error" = "Stopped with an error";
 "Claude stopped with an error" = "Claude stopped with an error";
+"Times are calculated on this Mac." = "Times are calculated on this Mac.";

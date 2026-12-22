@@ -138,6 +138,7 @@ private struct HueSlider: View {
             .gesture(DragGesture(minimumDistance: 0).onChanged { hue = min(max(($0.location.x - Self.knob / 2) / travel, 0), 1) })
         }
         .frame(height: Self.knob)
+        .environment(\.layoutDirection, .leftToRight)
         .accessibilityRepresentation {
             Slider(value: Binding { hue ?? 0 } set: { hue = $0 }) { Text("Or choose your own") }
         }
