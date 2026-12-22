@@ -35,6 +35,19 @@ import Testing
         }
     }
 
+    @Test func aWaitThatEndsTooEarlyStartsAgain() async {
+        let suite = "timer-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = TimerStore(defaults: defaults)
+        store.start { _ in }
+        store.begin(Countdown(.timer, minutes: 0.2 / 60, now: .now))
+        store.waiting?.cancel()
+        store.finishIfDue(at: .now)
+        await store.waiting?.value
+        #expect(store.current == nil)
+    }
+
     @Test func survivesARestartAndEndsQuietlyWhenLongOver() {
         withStore { store, defaults in
             store.begin(Countdown(.focus, minutes: 25, now: now))

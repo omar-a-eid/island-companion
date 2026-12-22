@@ -10,7 +10,7 @@ final class TimerStore {
     private(set) var current: Countdown? { didSet { save(); wait() } }
     @ObservationIgnored var show: ((Notice) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var waiting: Task<Void, Never>?
+    @ObservationIgnored private(set) var waiting: Task<Void, Never>?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -30,7 +30,9 @@ final class TimerStore {
 
     /// Ends the countdown if its time has come. A focus session leads into its break.
     func finishIfDue(at now: Date) {
-        guard let ended = current, !ended.isPaused, ended.end <= now else { return }
+        guard let ended = current, !ended.isPaused else { return }
+        // The Mac's clock can be corrected during the wait, which then ends too early.
+        guard ended.end <= now else { return wait() }
         let isNews = now.timeIntervalSince(ended.end) < Self.tooLate
         current = ended.kind == .focus && isNews
             ? Countdown(.rest, minutes: Countdown.breakMinutes(after: ended.length), title: ended.title, taskID: ended.taskID, now: now) : nil
