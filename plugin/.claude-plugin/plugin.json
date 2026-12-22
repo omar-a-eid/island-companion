@@ -1,0 +1,8 @@
+{
+  "name": "island-companion",
+  "version": "0.2.0",
+  "description": "Tasks, notes, flashcards and timers in Island Companion, with session status beside the notch. Needs the Island Companion app on this Mac.",
+  "author": { "name": "omar-a-eid" },
+  "homepage": "https://github.com/omar-a-eid/island-companion",
+  "license": "MIT"
+}

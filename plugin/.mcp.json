@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "island-companion": {
+      "command": "${HOME}/Library/Application Support/Island Companion/connector",
+      "args": ["mcp"]
+    }
+  }
+}

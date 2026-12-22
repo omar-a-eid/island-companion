@@ -1,0 +1,7 @@
+{
+  "name": "island-companion",
+  "owner": { "name": "omar-a-eid" },
+  "plugins": [
+    { "name": "island-companion", "source": "./plugin", "description": "Tasks, notes, flashcards and timers in Island Companion, with session status beside the notch." }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "description": "Shows beside the notch when a session works, waits or finishes. Sends the session id, folder name and event name to the app on this Mac, nothing else.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/Library/Application Support/Island Companion/connector\"; [ -x \"$c\" ] && \"$c\" hook; exit 0",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
