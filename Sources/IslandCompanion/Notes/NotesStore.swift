@@ -16,6 +16,8 @@ final class NotesStore {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var loadedAt: Date?
     @ObservationIgnored private var isLoading = false
+    /// Something changed while the list was being read.
+    @ObservationIgnored private var needsReload = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -30,17 +32,21 @@ final class NotesStore {
 
     /// Asking for notes opens the Notes app, so after the first load this waits until it is running.
     func refresh(force: Bool = false) async {
-        guard access != .unknown, !isLoading else { return }
+        guard access != .unknown else { return }
+        guard !isLoading else { return needsReload = needsReload || force }
         if !force, let loadedAt {
             let isRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Notes").isEmpty
             guard isRunning, Date.now.timeIntervalSince(loadedAt) > Self.freshFor else { return }
         }
         isLoading = true
         defer { isLoading = false }
-        _ = await attempt {
-            notes = try await app.recent(limit: Self.limit)
-            loadedAt = .now
-        }
+        repeat {
+            needsReload = false
+            _ = await attempt {
+                notes = try await app.recent(limit: Self.limit)
+                loadedAt = .now
+            }
+        } while needsReload
     }
 
     func add(_ text: String) async -> Bool {
