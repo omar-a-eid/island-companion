@@ -99,6 +99,13 @@ If you connect an AI assistant, what it reads goes to the company that runs it. 
 
 - **Weather** uses Open-Meteo's free service, which is for non-commercial use.
 
+## If something goes wrong
+
+- **The install stops with an error about Xcode:** open Xcode once, accept its licence and let it finish installing, then run `./install.sh` again.
+- **Tasks, Calendar or Notes stay empty:** allow Island Companion in System Settings > Privacy & Security, under Reminders, Calendars or Automation, then open the app again.
+- **No prayer times:** choose your city in Settings.
+- **Anything else:** [open an issue](https://github.com/omar-a-eid/island-companion/issues) with your Mac model, macOS version and the last lines from Terminal.
+
 ## Uninstall
 
 Turn off **Open at login**, quit from the menu bar icon and move the app to the Trash. To remove its settings too, run `defaults delete io.github.island-companion` and delete `~/Library/Application Support/Island Companion`, which holds your flashcards. Remove your API key in Settings first.
