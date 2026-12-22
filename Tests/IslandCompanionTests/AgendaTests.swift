@@ -16,6 +16,9 @@ import Testing
     @Test(arguments: [
         ("Call Ali tomorrow 3pm", "Call Ali", date(23, 15)),
         ("Call Ali 15:30", "Call Ali", date(22, 15, 30)),
+        ("Call Ali at 5pm", "Call Ali", date(22, 17)),
+        ("اتصل بعلي الساعة ٥ م", "اتصل بعلي", date(22, 17)),
+        ("اشتر ٣ كتب ٥ م", "اشتر ٣ كتب", date(22, 17)),
         ("Standup 9:15", "Standup", date(23, 9, 15)),
         ("Lunch 12 am", "Lunch", date(23, 0)),
         ("اتصل بعلي غدا 3 م", "اتصل بعلي", date(23, 15)),

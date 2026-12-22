@@ -36,16 +36,18 @@ struct TaskDraft: Equatable {
         var text = String(input.drop { $0 == "!" })
         isImportant = text.count < input.count
 
-        let time = /(?:^|\s)(\d{1,2})(?::([0-5]\d))?(?:\s*(am|pm|ص|م))?(?=\s|$)/.ignoresCase()
+        let time = /(?:^|\s)(?:(?:at|الساعة)\s+)?(\d{1,2})(?::([0-5]\d))?(?:\s*(am|pm|ص|م))?(?=\s|$)/.ignoresCase()
         let tomorrow = /(?:^|\s)(?:tomorrow|غدا|غدًا|غداً|بكرة)(?=\s|$)/.ignoresCase()
 
         let isTomorrow = text.firstMatch(of: tomorrow) != nil
         var clock: (hour: Int, minute: Int)?
-        for match in Self.westernDigits(text).matches(of: time) where clock == nil {
+        let digits = Self.westernDigits(text)
+        for match in digits.matches(of: time) where clock == nil {
             guard match.2 != nil || match.3 != nil,
                   let hour = Self.hour(Int(match.1) ?? 99, meridiem: match.3.map { $0.lowercased() }) else { continue }
             clock = (hour, match.2.flatMap { Int($0) } ?? 0)
-            text = Self.westernDigits(text).replacing(match.0, with: " ", maxReplacements: 1)
+            let start = digits.distance(from: digits.startIndex, to: match.range.lowerBound)
+            text = "\(text.prefix(start)) \(text.dropFirst(start + match.0.count))"
         }
         if isTomorrow { text = text.replacing(tomorrow, with: " ", maxReplacements: 1) }
 
