@@ -61,8 +61,10 @@ final class AskStore {
                     guard let self, !Task.isCancelled else { return }
                     self.append(text)
                 }
+                guard !Task.isCancelled else { return }
                 self?.finish(nil)
             } catch {
+                guard !Task.isCancelled else { return }
                 self?.finish(error as? AskFailure ?? .other)
             }
         }

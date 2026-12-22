@@ -77,6 +77,26 @@ import Testing
         #expect(ClaudeAPI.failure(status: 401, body: "") == .badKey && ClaudeAPI.failure(status: 400, body: "Your credit balance is too low") == .noCredit)
     }
 
+    @Test func aClearedQuestionDoesNotEndTheNextOne() async {
+        let item = KeychainItem(service: "io.github.island-companion.tests.\(UUID().uuidString)", account: "key")
+        defer { try? item.delete() }
+        let store = AskStore(key: item) { messages, _ in
+            AsyncThrowingStream { stream in
+                guard messages.last?.content == "second" else { return }
+                stream.yield("Hello")
+                stream.finish()
+            }
+        }
+        #expect(store.saveKey("sk-ant-test"))
+        let first = store.ask("first")
+        await Task.yield()
+        store.clear()
+        let second = store.ask("second")
+        await first?.value
+        await second?.value
+        #expect(store.messages.map(\.content) == ["second", "Hello"])
+    }
+
     @Test func keepsTheKeyInTheKeychainAndDropsFailedQuestions() async {
         let item = KeychainItem(service: "io.github.island-companion.tests.\(UUID().uuidString)", account: "key")
         defer { try? item.delete() }
