@@ -1,6 +1,6 @@
 # Island Companion
 
-A dynamic island for the Mac's notch: music, tasks, calendar, notes, prayer times, tasbeeh and the health of your Mac. In English and Arabic.
+A dynamic island for the Mac's notch: music, tasks, calendar, notes, flashcards, timers, prayer times, tasbeeh, Claude and the health of your Mac. In English and Arabic.
 
 [العربية](README.ar.md)
 
@@ -32,7 +32,7 @@ It is developed on an Apple silicon Mac with a notch and a recent macOS. Without
 
 ## Use
 
-1. **At rest** it shows what is active beside the notch: music, or a prayer, task or event within 30 minutes.
+1. **At rest** it shows what is active beside the notch: music, a timer, a Claude Code session, or a prayer, task or event within 30 minutes.
 2. **Point at it** and it widens with details and buttons. Swipe, or turn the mouse wheel, to switch.
 3. **Click it**, or hold the pointer at the top of the screen, to open it fully.
 
@@ -40,22 +40,55 @@ It is developed on an Apple silicon Mac with a notch and a recent macOS. Without
 
 | Page | What it does |
 |---|---|
-| Overview | Several things at once |
+| Overview | Several things at once. Choose and arrange the cards in Settings. |
+| Your day | Today's events, tasks, next prayer, cards to review and weather, with a morning reminder |
 | Tasks | Your Apple Reminders. Type "Call Ali tomorrow 3pm" to add one with a time. |
 | Calendar | Your next events, with a Join button for online meetings |
 | Notes | Your recent Apple Notes, and a quick way to add one |
 | Now playing | Cover, progress, controls and volume |
 | Prayer | The five daily prayers, with reminders |
 | Tasbeeh | A counter for after prayer or a single phrase |
-| Device | Processor, memory, heat, storage, battery and network, with warnings |
+| Flashcards | Spaced repetition with FSRS. Type "question = answer", or import JSON or an Anki text export. |
+| Focus and timers | Focus sessions with breaks, and timers such as "10 tea" |
+| Files and clipboard | Drag files to the notch to keep them at hand or AirDrop them. Clipboard history is off until you turn it on. |
+| Claude | Claude Code sessions that are working, waiting for you or finished, and short questions to Claude |
+| This Mac | Processor, memory, heat, storage, battery, network and Bluetooth devices, with warnings |
+
+![Flashcards](docs/images/flashcards.png)
+
+![Now playing](docs/images/player.png)
+
+**Quick add:** set a shortcut in Settings to add a task, note, flashcard or timer from any app.
 
 Choose your city, what shows beside the notch, reminders and opening at login in **Settings**, from the menu bar icon. Colours are on the palette page.
 
 ![Prayer times](docs/images/prayer.png)
 
+## Connect an AI assistant
+
+Turn on **Settings > AI assistants**, then copy the setup for Claude Code, Codex or Claude Desktop from there. For Claude Code it is this plugin:
+
+```sh
+claude plugin marketplace add omar-a-eid/island-companion
+claude plugin install island-companion@island-companion
+```
+
+Then ask for things like "what is due today?", "add a task for 3pm" or "make flashcards from this chapter". Assistants can read your tasks, events, note titles and flashcards, add new ones, start timers and complete tasks. They cannot delete anything. The connection is a private file on your Mac that only your account can open, not a network port.
+
+The plugin also shows your sessions beside the notch. It passes on only the session's id, folder name and what happened, never your prompts or Claude's answers.
+
+It has been tried with Claude Code. Codex and Claude Desktop are untested.
+
+**Ask Claude** answers short questions in the island. It needs your own [Claude API key](https://platform.claude.com/settings/keys), and Anthropic charges your API account for each question.
+
 ## Privacy
 
-The app makes no network requests of its own and has no analytics or account. Prayer times are calculated on your Mac from the city you choose; it never asks for your location. Tasks, events and notes are read from Apple's apps only after you click Connect. Online meetings open in your browser or meeting app.
+There are no analytics and no account. The app goes online only for two things, both off until you turn them on:
+
+- **Weather** sends the position of the city you chose, rounded to about 11 km, to [Open-Meteo](https://open-meteo.com).
+- **Ask Claude** sends your question and the conversation so far to Anthropic. Your key is kept in the Mac's keychain, and the conversation is gone when you quit.
+
+If you connect an AI assistant, what it reads goes to the company that runs it. Prayer times are calculated on your Mac from the city you choose; it never asks for your location. Tasks, events and notes are read from Apple's apps only after you click Connect. Online meetings open in your browser or meeting app.
 
 ## Good to know
 
@@ -64,9 +97,11 @@ The app makes no network requests of its own and has no analytics or account. Pr
 - **Now playing and exact temperatures** use parts of macOS that Apple does not document, so a macOS update could stop them. The rest would keep working.
 - **Other apps' notifications** can't be shown: macOS gives apps no public way to read them.
 
+- **Weather** uses Open-Meteo's free service, which is for non-commercial use.
+
 ## Uninstall
 
-Turn off **Open at login**, quit from the menu bar icon and move the app to the Trash. To remove its settings too, run `defaults delete io.github.island-companion`.
+Turn off **Open at login**, quit from the menu bar icon and move the app to the Trash. To remove its settings too, run `defaults delete io.github.island-companion` and delete `~/Library/Application Support/Island Companion`, which holds your flashcards. Remove your API key in Settings first.
 
 ## Develop
 
@@ -79,4 +114,4 @@ Every text needs an entry in both `Resources/en.lproj` and `Resources/ar.lproj`.
 
 ## Licence
 
-[MIT](LICENSE). Prayer times use [Adhan Swift](https://github.com/batoulapps/adhan-swift), also MIT: see [third-party notices](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). Prayer times use [Adhan Swift](https://github.com/batoulapps/adhan-swift), flashcards [Swift FSRS](https://github.com/open-spaced-repetition/swift-fsrs) and the shortcut [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts), all MIT: see [third-party notices](THIRD-PARTY-NOTICES.md). Weather data by [Open-Meteo](https://open-meteo.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

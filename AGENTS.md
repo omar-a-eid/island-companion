@@ -9,6 +9,8 @@ A native macOS app (Swift 6, SwiftUI, Swift Package Manager) that turns the notc
 3. Never use `sudo`, and do not change Gatekeeper or privacy settings. The app does not need either.
 4. Tell them to point at the notch, choose a city in Settings (menu bar icon), and click Connect on Tasks, Calendar and Notes. Only they can allow the permission prompts.
 
+To connect yourself afterwards, ask first, because it lets you read their tasks, events, note titles and flashcards. They turn on Settings > AI assistants, which also shows the setup for each assistant.
+
 To update: `git pull && ./install.sh`. To uninstall, follow the README.
 
 ## Change the code
@@ -16,4 +18,6 @@ To update: `git pull && ./install.sh`. To uninstall, follow the README.
 - `swift test` runs the tests; `./run.sh` builds and opens the app from `dist/`.
 - Add every text to both `Resources/en.lproj` and `Resources/ar.lproj`, and check the layout right to left.
 - The closed island stays solid black and at the notch's height.
-- Keep it offline: no network requests, analytics or location services.
+- No analytics or location services. Weather and Ask Claude are the only network requests, and both stay off until the user turns them on.
+- `IslandCompanion mcp` and `IslandCompanion hook` only pass messages to the running app through a private socket. Tools never delete, and hooks never forward prompts, answers or file paths.
+- After changing `plugin/`, run `claude plugin validate .` and raise the version in `plugin.json`.
