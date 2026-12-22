@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>io.github.island-companion</string>
+<key>CFBundleName</key><string>Island Companion</string>
+<key>CFBundleExecutable</key><string>IslandCompanion</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>ar</string></array>
+<key>NSRemindersFullAccessUsageDescription</key><string>Shows your reminders in the island and lets you add, complete and delete them there.</string>
+<key>NSCalendarsFullAccessUsageDescription</key><string>Shows your next events in the island. Your calendar is never changed.</string>
+<key>NSAppleEventsUsageDescription</key><string>Shows your recent notes in the island and lets you add new ones.</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>NSHumanReadableCopyright</key><string>MIT License</string>
+<key>LSUIElement</key><true/>
+</dict></plist>
