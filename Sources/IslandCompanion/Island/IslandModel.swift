@@ -190,7 +190,7 @@ final class IslandModel {
     private func schedule(after delay: Duration, _ action: @escaping @MainActor (IslandModel) -> Void) {
         pending?.cancel()
         pending = Task { [weak self] in
-            try? await Task.sleep(for: delay)
+            try? await Task.pause(for: delay)
             guard !Task.isCancelled, let self else { return }
             action(self)
         }
@@ -237,7 +237,7 @@ final class IslandModel {
         willGrow?()
         notice = new
         noticeEnd = Task { [weak self] in
-            try? await Task.sleep(for: new.time)
+            try? await Task.pause(for: new.time)
             guard !Task.isCancelled, let self, !self.isExpanded else { return }
             self.notice = nil
             if !self.showWaiting(at: .now) { self.didCollapse?() }

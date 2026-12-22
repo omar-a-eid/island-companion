@@ -27,7 +27,7 @@ enum ScriptRunner {
         try process.run()
         let pid = process.processIdentifier
         let watchdog = Task {
-            try await Task.sleep(for: timeout)
+            try await Task.pause(for: timeout)
             kill(pid, SIGTERM)
         }
         defer { watchdog.cancel() }

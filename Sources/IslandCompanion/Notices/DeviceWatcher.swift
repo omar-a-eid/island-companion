@@ -89,7 +89,7 @@ final class DeviceWatcher {
     private static func reading() async -> DeviceReading {
         let sampler = DeviceSampler()
         _ = await sampler.read()
-        try? await Task.sleep(for: .seconds(1))
+        try? await Task.pause(for: .seconds(1))
         return await sampler.read()
     }
 }

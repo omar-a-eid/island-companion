@@ -166,7 +166,7 @@ final class IslandController {
     private func fitWindowOnceSettled() {
         shrink?.cancel()
         shrink = Task { [weak self, settleTime] in
-            try? await Task.sleep(for: settleTime)
+            try? await Task.pause(for: settleTime)
             if !Task.isCancelled { self?.place(expanded: false) }
         }
     }

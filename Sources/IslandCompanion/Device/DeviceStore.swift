@@ -22,7 +22,7 @@ final class DeviceStore {
             let reading = await sampler.read()
             guard !Task.isCancelled else { return }
             record(reading)
-            try? await Task.sleep(for: reading.cpu == nil ? Self.firstInterval : Self.interval)
+            try? await Task.pause(for: reading.cpu == nil ? Self.firstInterval : Self.interval)
         }
     }
 
@@ -34,7 +34,7 @@ final class DeviceStore {
             } catch {
                 Logger(subsystem: "io.github.island-companion", category: "device").error("Bluetooth devices unavailable: \(error)")
             }
-            try? await Task.sleep(for: Self.accessoryInterval)
+            try? await Task.pause(for: Self.accessoryInterval)
         }
     }
 

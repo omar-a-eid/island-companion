@@ -50,7 +50,7 @@ final class ClipboardStore {
         watching = Task { [weak self] in
             while !Task.isCancelled {
                 self?.check()
-                try? await Task.sleep(for: .seconds(1), tolerance: .milliseconds(300))
+                try? await Task.pause(for: .seconds(1), tolerance: .milliseconds(300))
             }
         }
     }
