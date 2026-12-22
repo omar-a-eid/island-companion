@@ -1,0 +1,249 @@
+import Observation
+import SwiftUI
+
+enum IslandTab: String, Codable, CaseIterable {
+    case overview, tasks, calendar, notes, nowPlaying, prayer, tasbeeh, device, appearance
+
+    static let main = allCases.filter { $0 != .appearance }
+}
+
+@MainActor @Observable
+final class IslandModel {
+    struct Neighbour: Equatable { let tab: IslandTab; let side: Int }
+
+    struct Delays {
+        var peek = Duration.milliseconds(80)
+        /// A quick push to the notch always ends at the screen's edge, so staying there is what asks for more.
+        var top = Duration.milliseconds(450)
+        var unpeek = Duration.milliseconds(200)
+        var close = Duration.milliseconds(450)
+
+        static let none = Delays(peek: .zero, top: .zero, unpeek: .zero, close: .zero)
+    }
+
+    @ObservationIgnored var delays = Delays()
+    private(set) var isExpanded = false
+    var geometry = IslandGeometry(notchSize: nil)
+    var size = IslandGeometry.defaultSize
+    private(set) var tab = IslandTab.overview
+    private(set) var notice: Notice?
+    var pages = IslandTab.allCases
+    /// Pointed at: wider, with more to read, but not open yet.
+    private(set) var isPeeking = false
+    /// What the user lets the island take beside the notch while nobody points at it.
+    private(set) var restSide: CGFloat = 0
+    var closedSide: CGFloat { isPeeking || notice != nil ? IslandGeometry.peekSide : restSide }
+    @ObservationIgnored var willGrow: (() -> Void)?
+
+    /// How far the current page has moved, in screen points, and the page showing beside it.
+    private(set) var travel: CGFloat = 0
+    private(set) var neighbour: Neighbour?
+    @ObservationIgnored var isRightToLeft = false
+    @ObservationIgnored var reducesMotion = false
+    @ObservationIgnored private var slide = 0
+
+    var isResizing = false { didSet { if !isResizing, !isHovering { scheduleClose() } } }
+    private var drafts: [IslandTab: String] = [:]
+    var draft: String {
+        get { drafts[tab, default: ""] }
+        set { drafts[tab] = newValue }
+    }
+
+    @ObservationIgnored private var waitingNotices: [(notice: Notice, since: Date)] = []
+    @ObservationIgnored private var noticeEnd: Task<Void, Never>?
+
+    @ObservationIgnored var willExpand: (() -> Void)?
+    @ObservationIgnored var didCollapse: (() -> Void)?
+    @ObservationIgnored private var isHovering = false
+    @ObservationIgnored private var isAtTop = false
+    @ObservationIgnored private(set) var pending: Task<Void, Never>?
+
+    func binding(forDraftOf tab: IslandTab) -> Binding<String> {
+        Binding { self.drafts[tab, default: ""] } set: { self.drafts[tab] = $0 }
+    }
+
+    func hoverChanged(_ hovering: Bool) {
+        isHovering = hovering
+        if !hovering { isAtTop = false }
+        hovering ? scheduleOpen() : scheduleClose()
+    }
+
+    /// Pushing the pointer against the top of the screen opens the island without a click.
+    func topReached(_ atTop: Bool) {
+        guard isAtTop != atTop else { return }
+        isAtTop = atTop
+        if atTop, isHovering, !isExpanded { scheduleOpen() }
+    }
+
+    private func scheduleOpen() {
+        schedule(after: delays.peek) { model in
+            guard !model.isExpanded else { return }
+            guard !model.isPeeking else { return model.isAtTop ? model.expand() : () }
+            model.setPeeking(true)
+            guard model.isAtTop else { return }
+            model.schedule(after: model.delays.top) { if $0.isAtTop { $0.expand() } }
+        }
+    }
+
+    func toggle() {
+        isExpanded ? collapse() : expand()
+    }
+
+    func expand(to page: IslandTab) {
+        if pages.contains(page) { tab = page }
+        expand()
+    }
+
+    func expand() {
+        pending?.cancel()
+        setExpanded(true)
+    }
+
+    func collapse() {
+        pending?.cancel()
+        setPeeking(false)
+        setExpanded(false)
+    }
+
+    // MARK: Moving between pages
+
+    func open(_ target: IslandTab) {
+        guard target != tab else { return }
+        let order = pages
+        let isForward = (order.firstIndex(of: target) ?? 0) > (order.firstIndex(of: tab) ?? 0)
+        change(to: target, side: isForward == isRightToLeft ? -1 : 1)
+    }
+
+    func move(by offset: Int) {
+        if let target = page(at: offset) { open(target) }
+    }
+
+    func canMove(by offset: Int) -> Bool { page(at: offset) != nil }
+
+    func drag(to distance: CGFloat) {
+        let side = distance > 0 ? -1 : 1
+        if let target = page(at: offset(forSide: side)) {
+            neighbour = Neighbour(tab: target, side: side)
+            travel = min(max(distance, -size.width), size.width)
+        } else {
+            neighbour = nil
+            travel = Swipe.rubberBand(distance, width: size.width)
+        }
+    }
+
+    func endDrag(velocity: CGFloat) {
+        let step = Swipe.step(travel: travel, velocity: velocity, width: size.width)
+        if step != 0, let target = page(at: offset(forSide: -step)) {
+            change(to: target, side: -step)
+        } else {
+            settle()
+        }
+    }
+
+    private func offset(forSide side: Int) -> Int { isRightToLeft ? -side : side }
+
+    private func page(at offset: Int) -> IslandTab? {
+        let order = pages
+        guard let index = order.firstIndex(of: tab), order.indices.contains(index + offset) else { return nil }
+        return order[index + offset]
+    }
+
+    // The new page takes over at the exact spot it was showing, then both slide the rest of the way.
+    private func change(to target: IslandTab, side: Int) {
+        neighbour = Neighbour(tab: tab, side: -side)
+        travel += CGFloat(side) * size.width
+        tab = target
+        settle()
+    }
+
+    private func settle() {
+        slide += 1
+        let current = slide
+        withAnimation(reducesMotion ? nil : .spring(duration: 0.36, bounce: 0)) {
+            travel = 0
+        } completion: {
+            if self.slide == current, self.travel == 0 { self.neighbour = nil }
+        }
+    }
+
+    // MARK: Opening and closing
+
+    // Unfinished text and resizing keep the island open when the pointer leaves.
+    private func scheduleClose() {
+        schedule(after: isExpanded ? delays.close : delays.unpeek) { model in
+            guard model.isExpanded else { return model.setPeeking(false) }
+            guard !model.isHovering, !model.isResizing, model.draft.isEmpty else { return }
+            model.collapse()
+        }
+    }
+
+    private func schedule(after delay: Duration, _ action: @escaping @MainActor (IslandModel) -> Void) {
+        pending?.cancel()
+        pending = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self else { return }
+            action(self)
+        }
+    }
+
+    private func setExpanded(_ expanded: Bool) {
+        guard isExpanded != expanded else { return }
+        if expanded {
+            // Reaching for a notice opens the page it is about.
+            if let page = notice?.tab, pages.contains(page) { tab = page }
+            willExpand?()
+            isPeeking = false
+        }
+        isExpanded = expanded
+        endNotice()
+        if !expanded { didCollapse?() }
+        if !expanded { showWaiting(at: .now) }
+    }
+
+    // MARK: Beside the closed notch
+
+    private var isPlain: Bool { !isExpanded && !isPeeking && notice == nil }
+
+    private func setPeeking(_ peeking: Bool) {
+        guard isPeeking != peeking else { return }
+        if peeking, isPlain { willGrow?() }
+        isPeeking = peeking
+        if !peeking, isPlain { didCollapse?() }
+    }
+
+    func setRestSide(_ side: CGFloat) {
+        guard restSide != side else { return }
+        if isPlain, side > restSide { willGrow?() }
+        restSide = side
+        if isPlain { didCollapse?() }
+    }
+
+    /// Notices take turns, and wait while the island is open.
+    func show(_ new: Notice, at now: Date = .now) {
+        guard !isExpanded, notice == nil else {
+            waitingNotices.removeAll { $0.notice.id == new.id }
+            return waitingNotices.append((new, now))
+        }
+        willGrow?()
+        notice = new
+        noticeEnd = Task { [weak self] in
+            try? await Task.sleep(for: new.time)
+            guard !Task.isCancelled, let self, !self.isExpanded else { return }
+            self.notice = nil
+            if !self.showWaiting(at: .now) { self.didCollapse?() }
+        }
+    }
+
+    @discardableResult
+    func showWaiting(at now: Date) -> Bool {
+        waitingNotices.removeAll { now.timeIntervalSince($0.since) > Notice.waitingLimit }
+        guard !waitingNotices.isEmpty else { return false }
+        show(waitingNotices.removeFirst().notice, at: now)
+        return true
+    }
+
+    private func endNotice() {
+        noticeEnd?.cancel()
+        notice = nil
+    }
+}
