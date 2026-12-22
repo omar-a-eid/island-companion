@@ -15,6 +15,8 @@
 @end
 
 static const int kCoverPixels = 480;
+static const int kCoverTries = 4;
+static const int64_t kCoverWait = 2 * NSEC_PER_SEC;
 static const int64_t kSettleTime = 120 * NSEC_PER_MSEC;
 
 static void (*getInfo)(dispatch_queue_t, void (^)(CFDictionaryRef));
@@ -62,7 +64,8 @@ static NSData *thumbnail(NSData *image) {
     return data;
 }
 
-static void sendCover(NSString *track) {
+/// Players often name a track before its cover has loaded, and say nothing when it has.
+static void sendCover(NSString *track, int tries) {
     id path = [requestClass localNowPlayingPlayerPath];
     if (!path) return;
     id request = [[requestClass alloc] initWithPlayerPath:path];
@@ -70,7 +73,11 @@ static void sendCover(NSString *track) {
         NSData *image = [artwork respondsToSelector:@selector(imageData)] ? [artwork imageData] : nil;
         dispatch_async(dispatch_get_main_queue(), ^{
             // The answer may arrive after the track has changed again.
-            if (!image || [image isEqualToData:lastCover] || ![track isEqual:lastState[@"track"]]) return;
+            if (![track isEqual:lastState[@"track"]] || [image isEqualToData:lastCover]) return;
+            if (!image) {
+                if (tries > 1 && !lastCover) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, kCoverWait), dispatch_get_main_queue(), ^{ sendCover(track, tries - 1); });
+                return;
+            }
             NSData *cover = thumbnail(image);
             if (!cover) return;
             lastCover = image;
@@ -101,7 +108,7 @@ static void refresh(void) {
             lastState = state;
             emit(@{ @"state": title.length ? state : NSNull.null });
         }
-        if (title.length) sendCover(state[@"track"]);
+        if (title.length) sendCover(state[@"track"], kCoverTries);
     });
 }
 
