@@ -11,11 +11,6 @@ struct ProcessUse: Equatable, Sendable {
 /// Measures this user's programs between two calls. Other users' processes can't be read without extra rights.
 struct ProcessMeter {
     private struct Sample { let time: UInt64; let memory: UInt64 }
-    private static let nanosecondsPerTick: Double = {
-        var info = mach_timebase_info()
-        mach_timebase_info(&info)
-        return Double(info.numer) / Double(info.denom)
-    }()
 
     private var previous: [pid_t: Sample] = [:]
     private var previousTime: UInt64 = 0
