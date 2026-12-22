@@ -16,6 +16,8 @@ final class LiveCenter {
     private(set) var now = Date.now
     private var chosen: LiveSource?
 
+    /// Asked once a minute for anything that is not tied to one moment.
+    @ObservationIgnored var extraNotice: ((Date) -> Notice?)?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let player: PlayerStore
     @ObservationIgnored private let agenda: AgendaStore
@@ -63,6 +65,7 @@ final class LiveCenter {
         let last = now
         now = date
         schedule.notices(after: last, through: date).forEach(show)
+        extraNotice?(date).map(show)
     }
 
     /// Something that has just become relevant comes to the front.

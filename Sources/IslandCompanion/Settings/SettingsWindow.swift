@@ -19,7 +19,7 @@ enum SettingsWindow {
 
     static func window(_ stores: Stores, page: SettingsPage) -> NSWindow {
         selection.page = page
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(live: stores.live, prayer: stores.prayer, selection: selection)
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(stores: stores, selection: selection)
             .environment(\.layoutDirection, IslandView.layoutDirection)))
         window.title = String(localized: "Island Companion Settings")
         window.styleMask = [.titled, .closable]
@@ -29,22 +29,24 @@ enum SettingsWindow {
     }
 }
 
-enum SettingsPage { case live, prayer }
+enum SettingsPage { case live, overview, everyday, prayer }
 
 @MainActor @Observable
 final class SettingsSelection { var page = SettingsPage.live }
 
 struct SettingsView: View {
-    @Bindable var live: LiveCenter
-    @Bindable var prayer: PrayerStore
+    let stores: Stores
     @Bindable var selection: SettingsSelection
 
     var body: some View {
         TabView(selection: $selection.page) {
-            LiveSettings(live: live).tabItem { Label("Beside the notch", systemImage: "rectangle.topthird.inset.filled") }.tag(SettingsPage.live)
-            PrayerSettingsForm(store: prayer).tabItem { Label("Prayer times", systemImage: "moon.stars") }.tag(SettingsPage.prayer)
+            LiveSettings(live: stores.live).tabItem { Label("Beside the notch", systemImage: "rectangle.topthird.inset.filled") }.tag(SettingsPage.live)
+            OverviewSettings(appearance: stores.appearance).tabItem { Label("Overview", systemImage: "square.grid.2x2") }.tag(SettingsPage.overview)
+            EverydaySettings(brief: stores.brief, weather: stores.weather, hasPlace: stores.prayer.settings.place?.isValid == true)
+                .tabItem { Label("Every day", systemImage: "sun.horizon") }.tag(SettingsPage.everyday)
+            PrayerSettingsForm(store: stores.prayer).tabItem { Label("Prayer times", systemImage: "moon.stars") }.tag(SettingsPage.prayer)
         }
-        .frame(width: 480, height: 470)
+        .frame(width: 540, height: 500)
     }
 }
 
@@ -136,7 +138,7 @@ private struct PrayerSettingsForm: View {
                     Text("Hanafi").tag(true)
                 }
             } footer: {
-                Text("Times are calculated on this Mac and may differ from your mosque by a few minutes. Your location is never sent anywhere.")
+                Text("Times are calculated on this Mac and may differ from your mosque by a few minutes. Prayer times never go online.")
                     .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
             if store.settings.place != nil {

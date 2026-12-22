@@ -37,12 +37,12 @@ import Testing
         let model = IslandModel()
         model.drag(to: -400)
         model.endDrag(velocity: 0)
-        #expect(model.tab == .tasks)
+        #expect(model.tab == .brief)
         let arabic = IslandModel()
         arabic.isRightToLeft = true
         arabic.drag(to: 400)
         arabic.endDrag(velocity: 0)
-        #expect(arabic.tab == .tasks)
+        #expect(arabic.tab == .brief)
     }
 
     @Test func theFirstPageHasNothingBeforeIt() {

@@ -1,4 +1,5 @@
 import AppKit
+import KeyboardShortcuts
 import SwiftUI
 
 @MainActor
@@ -53,8 +54,10 @@ final class IslandController {
         if watching {
             watcher.start()
             stores.player.start()
+            stores.live.extraNotice = { [stores] in stores.morningNotice(at: $0) }
             stores.live.start { [model] in model.show($0) }
             stores.clipboard.start()
+            KeyboardShortcuts.onKeyDown(for: .quickAdd) { [weak self] in self?.quickAdd() }
             stores.timers.start { [model] in
                 NSSound(named: "Glass")?.play()
                 model.show($0)
@@ -62,6 +65,11 @@ final class IslandController {
         }
         place(expanded: false)
         panel.orderFrontRegardless()
+    }
+
+    func quickAdd() {
+        model.capture()
+        panel.makeKey()
     }
 
     private func handle(_ event: NSEvent) -> Bool {

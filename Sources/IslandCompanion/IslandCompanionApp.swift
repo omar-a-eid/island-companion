@@ -7,6 +7,7 @@ struct IslandCompanionApp: App {
     var body: some Scene {
         MenuBarExtra("Island Companion", systemImage: "rectangle.topthird.inset.filled") {
             Button("Open or close the island") { delegate.island.model.toggle() }
+            Button("Quick add") { delegate.island.quickAdd() }
             Button("Settings…") { SettingsWindow.show(delegate.island.stores) }
             Divider()
             Button("Quit Island Companion") { NSApp.terminate(nil) }

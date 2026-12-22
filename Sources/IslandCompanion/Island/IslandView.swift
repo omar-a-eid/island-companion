@@ -115,6 +115,15 @@ struct IslandView: View {
             .contentShape(Rectangle())
             .gesture(mouseDrag)
             .overlay { arrows }
+            .opacity(model.isCapturing ? 0 : 1)
+            .allowsHitTesting(!model.isCapturing)
+            .accessibilityHidden(model.isCapturing)
+            .overlay {
+                if model.isCapturing {
+                    QuickAddView(stores: stores, text: $model.captured, close: model.collapse)
+                        .padding(EdgeInsets(top: 8, leading: Theme.gutter + 7, bottom: Theme.gutter, trailing: Theme.gutter + 7))
+                }
+            }
         }
         .overlay { ResizeHandles(size: model.size, resize: resize) }
     }
@@ -122,6 +131,7 @@ struct IslandView: View {
     @ViewBuilder private func page(_ tab: IslandTab) -> some View {
         switch tab {
         case .overview: OverviewView(stores: stores, open: model.open)
+        case .brief: BriefView(stores: stores, open: model.open)
         case .tasks: TasksView(agenda: stores.agenda, draft: model.binding(forDraftOf: tab))
         case .calendar: CalendarView(agenda: stores.agenda)
         case .notes: NotesView(store: stores.notes, draft: model.binding(forDraftOf: tab))
@@ -220,6 +230,7 @@ extension IslandTab {
         case .device: "cpu"
         case .appearance: "paintpalette"
         case .overview: "square.grid.2x2"
+        case .brief: "sun.horizon"
         case .tasks: "checkmark.circle"
         case .calendar: "calendar"
         case .notes: "note.text"
@@ -237,6 +248,7 @@ extension IslandTab {
         case .device: "This Mac"
         case .appearance: "Appearance"
         case .overview: "Overview"
+        case .brief: "Your day"
         case .tasks: "Tasks"
         case .calendar: "Calendar"
         case .notes: "Notes"

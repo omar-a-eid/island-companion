@@ -40,13 +40,14 @@ enum Surface: String, Codable, CaseIterable { case glass, black }
 
 @MainActor @Observable
 final class AppearanceStore {
-    private struct Saved: Codable { var accent: AccentChoice; var surface: Surface; var islandSize: CGSize?; var hiddenPages: Set<IslandTab>? }
+    private struct Saved: Codable { var accent: AccentChoice; var surface: Surface; var islandSize: CGSize?; var hiddenPages: Set<IslandTab>?; var overviewCards: [OverviewCard]? }
     private static let key = "appearance"
 
     var accent: AccentChoice { didSet { save() } }
     var surface: Surface { didSet { save() } }
     var islandSize: CGSize { didSet { save() } }
     var hiddenPages: Set<IslandTab> { didSet { save() } }
+    var overviewCards: [OverviewCard] { didSet { save() } }
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -56,11 +57,12 @@ final class AppearanceStore {
         surface = saved?.surface ?? .glass
         islandSize = saved?.islandSize ?? IslandGeometry.defaultSize
         hiddenPages = saved?.hiddenPages ?? []
+        overviewCards = saved?.overviewCards ?? OverviewCard.standard
     }
 
     private func save() {
         let saved = Saved(
-            accent: accent, surface: surface, islandSize: islandSize, hiddenPages: hiddenPages)
+            accent: accent, surface: surface, islandSize: islandSize, hiddenPages: hiddenPages, overviewCards: overviewCards)
         defaults.set(try? JSONEncoder().encode(saved), forKey: Self.key)
     }
 }

@@ -9,32 +9,64 @@ struct OverviewView: View {
         TimelineView(.everyMinute) { timeline in
             GeometryReader { proxy in cards(now: timeline.date, in: proxy.size) }
         }
+        .task { await stores.weather.refresh(at: stores.prayer.settings.place) }
     }
 
-    /// Short or very wide islands put every card in one row; tall ones stack the smaller cards.
     private func cards(now: Date, in size: CGSize) -> some View {
-        let isRow = size.height < 165 || size.width > 860
-        let isPlaying = stores.player.current != nil
-        let row = HStackLayout(spacing: Self.gap)
-        let stack = isRow ? AnyLayout(row) : AnyLayout(VStackLayout(spacing: Self.gap))
-        // What's playing takes the notes card's place unless there is room for both.
-        let showsNotes = !isPlaying || size.height > 280 || size.width > 860
-        let stacked = CGFloat((isPlaying ? 1 : 0) + (showsNotes ? 1 : 0) + 1)
-        let rowCard = (size.width - Self.tasbeehWidth - Self.gap * (stacked + 1)) / (stacked + 1)
-        return row {
-            Card(tab: .tasks, detail: taskCount(now), open: open) { tasks(now: now, height: size.height) }
-            stack {
-                Card(tab: .calendar, open: open) { nextEvent(now: now) }
-                if isPlaying { Card(tab: .nowPlaying, open: open) { NowPlayingCard(store: stores.player) } }
-                if showsNotes { Card(tab: .notes, open: open) { notes } }
+        let columns = OverviewLayout.columns(stores.appearance.overviewCards.filter { isUseful($0, now: now) }, in: size)
+        return HStack(spacing: OverviewLayout.gap) {
+            ForEach(columns, id: \.self) { column in
+                VStack(spacing: OverviewLayout.gap) { ForEach(column, id: \.self) { card($0, now: now, height: size.height) } }
+                    .frame(width: column == [.tasbeeh] ? Self.tasbeehWidth : nil)
             }
-            .frame(width: isRow ? rowCard * stacked + Self.gap * (stacked - 1) : nil)
-            Card(tab: .tasbeeh, open: open) { tasbeeh(height: size.height) }.frame(width: Self.tasbeehWidth)
         }
     }
 
-    private static let gap: CGFloat = 10
     private static let tasbeehWidth: CGFloat = 132
+
+    /// Cards with nothing to say leave their place to the next one.
+    private func isUseful(_ card: OverviewCard, now: Date) -> Bool {
+        switch card {
+        case .nowPlaying: stores.player.current != nil
+        case .focus: stores.timers.current != nil
+        case .weather: stores.weather.weather(at: stores.prayer.settings.place, now: now) != nil
+        default: true
+        }
+    }
+
+    @ViewBuilder private func card(_ card: OverviewCard, now: Date, height: CGFloat) -> some View {
+        switch card {
+        case .tasks: Card(tab: card.tab, detail: taskCount(now), open: open) { tasks(now: now, height: height) }
+        case .calendar: Card(tab: card.tab, open: open) { nextEvent(now: now) }
+        case .nowPlaying: Card(tab: card.tab, open: open) { NowPlayingCard(store: stores.player) }
+        case .notes: Card(tab: card.tab, open: open) { notes }
+        case .tasbeeh: Card(tab: card.tab, open: open) { tasbeeh(height: height) }
+        case .prayer:
+            let next = stores.prayer.next(at: now)
+            Card(tab: card.tab, open: open) { line(next?.prayer.name ?? String(localized: "Choose a city"), next?.clock) }
+        case .cards:
+            let count = stores.cards.due(at: now).count
+            Card(tab: card.tab, detail: count > 0 ? count : nil, open: open) { line(count > 0 ? String(localized: "Cards to review") : String(localized: "All done for now"), nil) }
+        case .focus:
+            Card(tab: card.tab, open: open) {
+                if let countdown = stores.timers.current { CountdownText(countdown: countdown).font(.system(size: 22, weight: .semibold, design: .rounded)) }
+            }
+        case .weather:
+            Card(tab: card.tab, title: "Weather", symbol: "cloud.sun", open: open) {
+                if let weather = stores.weather.weather(at: stores.prayer.settings.place, now: now) { WeatherSummary(weather: weather) }
+            }
+        case .device:
+            Card(tab: card.tab, open: open) { DeviceSummary(store: stores.device) }
+        }
+    }
+
+    private func line(_ title: String, _ detail: String?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: title).font(.system(size: 13, weight: .semibold))
+            if let detail { Text(verbatim: detail).font(.system(size: 11, weight: .medium)).monospacedDigit().foregroundStyle(accent) }
+        }
+        .lineLimit(1)
+    }
 
     private func taskCount(_ now: Date) -> Int? {
         let count = stores.agenda.openTasks(at: now).count
@@ -205,6 +237,8 @@ private struct ConnectLink: View {
 
 private struct Card<Content: View>: View {
     let tab: IslandTab
+    var title: LocalizedStringKey?
+    var symbol: String?
     var detail: Int?
     let open: (IslandTab) -> Void
     @ViewBuilder let content: Content
@@ -214,8 +248,8 @@ private struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 6) {
             Button { open(tab) } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: tab.symbol)
-                    Text(tab.title).lineLimit(1)
+                    Image(systemName: symbol ?? tab.symbol)
+                    Text(title ?? tab.title).lineLimit(1)
                     Spacer(minLength: 0)
                     if let detail { Text(detail, format: .number).monospacedDigit() }
                 }

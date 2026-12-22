@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 
 enum IslandTab: String, Codable, CaseIterable {
-    case overview, tasks, calendar, notes, nowPlaying, prayer, tasbeeh, cards, focus, shelf, device, appearance
+    case overview, brief, tasks, calendar, notes, nowPlaying, prayer, tasbeeh, cards, focus, shelf, device, appearance
 
     static let main = allCases.filter { $0 != .appearance }
 }
@@ -43,6 +43,9 @@ final class IslandModel {
     @ObservationIgnored private var slide = 0
 
     var isResizing = false { didSet { if !isResizing, !isHovering { scheduleClose() } } }
+    /// Quick add covers the page until something is added or the island closes.
+    private(set) var isCapturing = false
+    var captured = ""
     private var drafts: [IslandTab: String] = [:]
     var draft: String {
         get { drafts[tab, default: ""] }
@@ -89,6 +92,11 @@ final class IslandModel {
         isExpanded ? collapse() : expand()
     }
 
+    func capture() {
+        isCapturing = true
+        expand()
+    }
+
     func expand(to page: IslandTab) {
         if pages.contains(page) { tab = page }
         expand()
@@ -101,6 +109,7 @@ final class IslandModel {
 
     func collapse() {
         pending?.cancel()
+        isCapturing = false
         setPeeking(false)
         setExpanded(false)
     }
@@ -108,6 +117,7 @@ final class IslandModel {
     // MARK: Moving between pages
 
     func open(_ target: IslandTab) {
+        isCapturing = false
         guard target != tab else { return }
         let order = pages
         let isForward = (order.firstIndex(of: target) ?? 0) > (order.firstIndex(of: tab) ?? 0)
@@ -172,7 +182,7 @@ final class IslandModel {
     private func scheduleClose() {
         schedule(after: isExpanded ? delays.close : delays.unpeek) { model in
             guard model.isExpanded else { return model.setPeeking(false) }
-            guard !model.isHovering, !model.isResizing, model.draft.isEmpty else { return }
+            guard !model.isHovering, !model.isResizing, !model.isCapturing, model.draft.isEmpty else { return }
             model.collapse()
         }
     }

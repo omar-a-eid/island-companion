@@ -33,7 +33,10 @@ enum Snapshots {
             NoteItem(id: "2", title: "قائمة المشتريات", modified: .now - 90000, isLocked: true)
         ])
         stores.device.loadSample()
-        if let city = PrayerCity.with(id: "Dubai") { stores.prayer.choose(city) }
+        if let city = PrayerCity.with(id: "Dubai") {
+            stores.prayer.choose(city)
+            stores.weather.loadSample(Weather(temperature: 24, feelsLike: 25, high: 27, low: 18, rainChance: 10, code: 1, isDay: true), at: city.place)
+        }
         stores.player.receive(.state(NowPlaying(title: "Morning on the Corniche", artist: "Sample Artist", track: "1", isPlaying: true, duration: 235, elapsed: 77, measuredAt: Date.now.timeIntervalSince1970)))
         stores.player.receive(.cover(track: "1", image: sampleCover()))
         model.open(.tasks)
@@ -54,6 +57,15 @@ enum Snapshots {
                 save("\(name)-\(tab)", island.panel, backdrop, folder)
             }
         }
+        let standard = stores.appearance.overviewCards
+        model.open(.overview)
+        stores.appearance.overviewCards = [.weather, .prayer, .tasks, .cards, .device]
+        save("overview-arranged", island.panel, backdrop, folder)
+        stores.appearance.overviewCards = standard
+        model.captured = "Call Ali tomorrow 3pm"
+        island.quickAdd()
+        save("quick-add", island.panel, backdrop, folder)
+        model.open(.tasks)
         model.drag(to: 260)
         save("mid-swipe", island.panel, backdrop, folder)
         model.endDrag(velocity: 0)
@@ -107,7 +119,7 @@ enum Snapshots {
         model.expand()
         print("opens the explaining page:", model.tab)
         backdrop.close()
-        for (name, page) in [("settings-live", SettingsPage.live), ("settings-prayer", .prayer)] {
+        for (name, page) in [("settings-live", SettingsPage.live), ("settings-prayer", .prayer), ("settings-overview", .overview), ("settings-everyday", .everyday)] {
             let window = SettingsWindow.window(stores, page: page)
             window.orderFrontRegardless()
             RunLoop.main.run(until: .now + 0.6)
