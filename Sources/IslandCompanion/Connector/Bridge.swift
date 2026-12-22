@@ -5,12 +5,19 @@ enum Bridge {
     static let link = AppFolder.url.appending(path: "connector")
 
     /// Assistants start the connector through this link, so their setup survives moving the app.
-    static func updateLink(to program: URL? = Bundle.main.executableURL) {
+    static func updateLink(to program: URL? = installedProgram) {
         guard let program, Bundle.main.bundleURL.pathExtension == "app",
               (try? FileManager.default.destinationOfSymbolicLink(atPath: link.path)) != program.path else { return }
         try? FileManager.default.createDirectory(at: AppFolder.url, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try? FileManager.default.removeItem(at: link)
         try? FileManager.default.createSymbolicLink(at: link, withDestinationURL: program)
+    }
+
+    /// macOS can run a downloaded app from a temporary folder that is gone after a restart.
+    private static var installedProgram: URL? {
+        guard let program = Bundle.main.executableURL, program.path.contains("/AppTranslocation/") else { return Bundle.main.executableURL }
+        let installed = URL(filePath: "/Applications").appending(path: program.pathComponents.suffix(4).joined(separator: "/"))
+        return FileManager.default.isExecutableFile(atPath: installed.path) ? installed : program
     }
 
     static func run(_ mode: String) -> Never {
