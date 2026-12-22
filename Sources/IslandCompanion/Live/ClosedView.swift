@@ -35,7 +35,7 @@ struct ClosedView: View {
     @ViewBuilder private func leading(_ activity: LiveActivity) -> some View {
         if activity.source == .music {
             Cover(store: player, side: isPeeking ? 25 : 21)
-            if isPeeking { TwoLines(title: player.current?.title ?? "", detail: player.current?.artist) }
+            if isPeeking { TwoLines(title: player.current?.title ?? "", detail: player.current?.artist) } else if center.preferences.rest == .buttons { soundBars }
         } else {
             Image(systemName: activity.symbol).font(.system(size: isPeeking ? 15 : 13, weight: .semibold)).foregroundStyle(accent)
             if isPeeking { TwoLines(title: activity.title, detail: activity.session?.status ?? activity.date?.clock(in: activity.timeZone)) }
@@ -50,9 +50,7 @@ struct ClosedView: View {
 
     @ViewBuilder private func trailing(_ activity: LiveActivity) -> some View {
         if activity.source == .music {
-            if isPeeking || center.preferences.rest == .icons {
-                SoundBars(color: NSColor(player.tint ?? accent), isMoving: player.current?.isPlaying == true && !reduceMotion).frame(width: 15, height: 12)
-            }
+            if isPeeking || center.preferences.rest == .icons { soundBars }
             if isPeeking || center.preferences.rest == .buttons { playerButtons }
         } else if let countdown = activity.countdown {
             CountdownText(countdown: countdown).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.85))
@@ -69,6 +67,10 @@ struct ClosedView: View {
                 .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(.white.opacity(0.85))
             if isPeeking, let url = activity.joinURL { JoinButton(url: url).fixedSize() }
         }
+    }
+
+    private var soundBars: some View {
+        SoundBars(color: NSColor(player.tint ?? accent), isMoving: player.current?.isPlaying == true && !reduceMotion).frame(width: 15, height: 12)
     }
 
     private var hint: some View {

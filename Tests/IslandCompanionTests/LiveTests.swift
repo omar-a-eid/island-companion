@@ -11,6 +11,17 @@ import Testing
         EventItem(id: "\(minutes)", title: "Event", start: noon + minutes * 60, end: noon + minutes * 60 + 3600)
     }
 
+    @Test func aWorkingSessionDoesNotHideTheMusicButAWaitingOneComesFirst() {
+        func sources(_ state: ClaudeSession.State) -> [LiveSource] {
+            var schedule = LiveSchedule(preferences: LivePreferences())
+            schedule.isMusicOn = true
+            schedule.session = ClaudeSession(id: "s", folder: "api", state: state, since: .now, lastEvent: .now)
+            return schedule.near(at: .now).map(\.source)
+        }
+        #expect(sources(.working) == [.music, .claude] && sources(.finished) == [.music, .claude])
+        #expect(sources(.waiting) == [.claude, .music])
+    }
+
     @Test func showsOnlyWhatIsNear() {
         var schedule = LiveSchedule(prayers: [PrayerMoment(prayer: .asr, date: noon + 3600)], tasks: [task(90)], events: [event(45)])
         #expect(schedule.near(at: noon).isEmpty)

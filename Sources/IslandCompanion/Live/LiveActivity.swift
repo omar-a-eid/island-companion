@@ -63,7 +63,10 @@ struct LiveSchedule {
 
     /// Happening now or within half an hour.
     func near(at now: Date) -> [LiveActivity] {
-        shown([timer, claude, isMusicOn ? LiveActivity(source: .music) : nil, prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead)])
+        shown([
+            timer, session?.state == .waiting ? claude : nil, isMusicOn ? LiveActivity(source: .music) : nil, session?.state == .waiting ? nil : claude,
+            prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead),
+        ])
     }
 
     /// Everything worth a look: what is near first, then what comes next.

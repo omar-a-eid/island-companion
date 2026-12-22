@@ -70,9 +70,9 @@ final class LiveCenter {
         extraNotice?(date).map(show)
     }
 
-    /// Something that has just become relevant comes to the front.
+    /// Something that has just become relevant comes to the front, except a Claude session: it starts all day long and has its own notice when it needs the user.
     func arrived(_ sources: [LiveSource], since old: [LiveSource]) {
-        if let new = sources.last(where: { !old.contains($0) }), !old.isEmpty { chosen = new }
+        if let new = sources.last(where: { !old.contains($0) && $0 != .claude }), !old.isEmpty { chosen = new }
     }
 
     func move(by step: Int) {
