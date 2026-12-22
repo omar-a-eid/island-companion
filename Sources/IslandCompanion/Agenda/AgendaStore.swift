@@ -45,7 +45,7 @@ final class AgendaStore {
 
     func add(_ draft: TaskDraft) -> Bool {
         attempt {
-            guard let list = store.defaultCalendarForNewReminders() else { throw CocoaError(.fileNoSuchFile) }
+            guard let list = store.defaultCalendarForNewReminders() ?? store.calendars(for: .reminder).first(where: \.allowsContentModifications) else { throw CocoaError(.fileNoSuchFile) }
             let reminder = EKReminder(eventStore: store)
             reminder.title = draft.title
             reminder.calendar = list
