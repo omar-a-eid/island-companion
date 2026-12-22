@@ -208,7 +208,7 @@
 "At" = "عند";
 "Weather" = "الطقس";
 "Show the weather" = "إظهار الطقس";
-"Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it. Nothing else is sent." = "يتصل بالإنترنت: يرسل الموقع التقريبي لمدينة الصلاة، بدقة ١١ كم تقريبًا، إلى Open-Meteo كل نصف ساعة أثناء عرضه. ولا يُرسل أي شيء آخر.";
+"Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it, or sooner after a failed try. Nothing else is sent." = "يتصل بالإنترنت: يرسل الموقع التقريبي لمدينة الصلاة، بدقة ١١ كم تقريبًا، إلى Open-Meteo كل نصف ساعة أثناء عرضه، أو قبل ذلك بعد محاولة فاشلة. ولا يُرسل أي شيء آخر.";
 "Choose a city under Prayer times first." = "اختر مدينة أولًا ضمن مواقيت الصلاة.";
 "Times are calculated on this Mac and may differ from your mosque by a few minutes. Prayer times never go online." = "تُحسب المواقيت على هذا الـ Mac وقد تختلف عن مسجدك ببضع دقائق. ولا تتصل مواقيت الصلاة بالإنترنت أبدًا.";
 "Shown" = "الظاهرة";

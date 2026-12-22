@@ -23,7 +23,7 @@ struct EverydaySettings: View {
                 Text("Weather")
             } footer: {
                 note(hasPlace
-                    ? "Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it. Nothing else is sent."
+                    ? "Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it, or sooner after a failed try. Nothing else is sent."
                     : "Choose a city under Prayer times first.")
             }
         }

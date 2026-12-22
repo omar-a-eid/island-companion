@@ -208,7 +208,7 @@
 "At" = "At";
 "Weather" = "Weather";
 "Show the weather" = "Show the weather";
-"Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it. Nothing else is sent." = "Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it. Nothing else is sent.";
+"Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it, or sooner after a failed try. Nothing else is sent." = "Goes online: sends the rough position of your prayer city, to about 11 km, to Open-Meteo every half hour while you look at it, or sooner after a failed try. Nothing else is sent.";
 "Choose a city under Prayer times first." = "Choose a city under Prayer times first.";
 "Times are calculated on this Mac and may differ from your mosque by a few minutes. Prayer times never go online." = "Times are calculated on this Mac and may differ from your mosque by a few minutes. Prayer times never go online.";
 "Shown" = "Shown";
