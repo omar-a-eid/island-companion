@@ -23,15 +23,16 @@ final class LiveCenter {
     @ObservationIgnored private let agenda: AgendaStore
     @ObservationIgnored private let prayer: PrayerStore
     @ObservationIgnored private let timers: TimerStore
+    @ObservationIgnored private let sessions: SessionStore
 
-    init(defaults: UserDefaults, player: PlayerStore, agenda: AgendaStore, prayer: PrayerStore, timers: TimerStore) {
-        (self.defaults, self.player, self.agenda, self.prayer, self.timers) = (defaults, player, agenda, prayer, timers)
+    init(defaults: UserDefaults, player: PlayerStore, agenda: AgendaStore, prayer: PrayerStore, timers: TimerStore, sessions: SessionStore) {
+        (self.defaults, self.player, self.agenda, self.prayer, self.timers, self.sessions) = (defaults, player, agenda, prayer, timers, sessions)
         preferences = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(LivePreferences.self, from: $0) } ?? LivePreferences()
     }
 
     private var schedule: LiveSchedule {
         LiveSchedule(
-            preferences: preferences, countdown: timers.current, isMusicOn: player.isLive, hasMusic: player.current != nil, prayers: prayer.moments(around: now),
+            preferences: preferences, countdown: timers.current, session: sessions.foremost(at: .now), isMusicOn: player.isLive, hasMusic: player.current != nil, prayers: prayer.moments(around: now),
             tasks: agenda.tasks, events: agenda.events)
     }
 
@@ -64,6 +65,7 @@ final class LiveCenter {
     func tick(to date: Date, show: (Notice) -> Void) {
         let last = now
         now = date
+        sessions.prune(at: date)
         schedule.notices(after: last, through: date).forEach(show)
         extraNotice?(date).map(show)
     }

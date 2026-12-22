@@ -29,7 +29,7 @@ enum SettingsWindow {
     }
 }
 
-enum SettingsPage { case live, overview, everyday, prayer }
+enum SettingsPage { case live, overview, everyday, prayer, assistants }
 
 @MainActor @Observable
 final class SettingsSelection { var page = SettingsPage.live }
@@ -45,8 +45,9 @@ struct SettingsView: View {
             EverydaySettings(brief: stores.brief, weather: stores.weather, hasPlace: stores.prayer.settings.place?.isValid == true)
                 .tabItem { Label("Every day", systemImage: "sun.horizon") }.tag(SettingsPage.everyday)
             PrayerSettingsForm(store: stores.prayer).tabItem { Label("Prayer times", systemImage: "moon.stars") }.tag(SettingsPage.prayer)
+            AssistantSettings(connector: stores.connector, ask: stores.ask).tabItem { Label("AI assistants", systemImage: "sparkles") }.tag(SettingsPage.assistants)
         }
-        .frame(width: 540, height: 500)
+        .frame(width: 580, height: 520)
     }
 }
 
@@ -64,6 +65,7 @@ private struct LiveSettings: View {
                 Toggle("Tasks", isOn: shows(.task))
                 Toggle("Calendar events", isOn: shows(.event))
                 Toggle("Timers", isOn: shows(.timer))
+                Toggle("Claude Code", isOn: shows(.claude))
             }
             Section {
                 Picker("The rest of the time", selection: $live.preferences.rest) {
@@ -79,6 +81,7 @@ private struct LiveSettings: View {
                 Toggle("When a prayer time comes", isOn: reminder(.prayer))
                 Toggle("When a task is due", isOn: reminder(.task))
                 Toggle("5 minutes before an event", isOn: reminder(.event))
+                Toggle("When Claude Code needs me or finishes", isOn: reminder(.claude))
                 Toggle("When this Mac is hot, busy, or low on memory or battery", isOn: $live.preferences.showsDeviceWarnings)
             }
         }

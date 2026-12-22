@@ -1,6 +1,13 @@
 import SwiftUI
 
 @main
+enum Main {
+    static func main() {
+        if let mode = CommandLine.arguments.dropFirst().first, ["mcp", "hook"].contains(mode) { Bridge.run(mode) }
+        IslandCompanionApp.main()
+    }
+}
+
 struct IslandCompanionApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 

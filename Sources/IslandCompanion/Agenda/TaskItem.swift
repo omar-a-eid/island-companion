@@ -27,6 +27,10 @@ struct TaskDraft: Equatable {
     var isAllDay = false
     var isImportant = false
 
+    init(title: String, due: Date?, isAllDay: Bool, isImportant: Bool) {
+        (self.title, self.due, self.isAllDay, self.isImportant) = (title, due, isAllDay, isImportant)
+    }
+
     init(_ input: String, now: Date, calendar: Calendar = .current) {
         let input = input.trimmingCharacters(in: .whitespacesAndNewlines)
         var text = String(input.drop { $0 == "!" })

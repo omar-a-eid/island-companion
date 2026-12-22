@@ -8,7 +8,11 @@ enum Snapshots {
         let suite = "snapshots-\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suite) else { return NSApp.terminate(nil) }
         let stores = Stores(defaults: defaults, folder: URL.temporaryDirectory.appending(path: suite))
+        stores.live.preferences.hidden = [.claude]
         stores.shelf.add([URL(filePath: "/System/Applications/Notes.app"), URL(filePath: "/System/Applications/Calendar.app"), URL(filePath: "/System/Library/CoreServices/DefaultDesktop.heic")])
+        for (id, folder, name) in [("1", "website", "UserPromptSubmit"), ("2", "island-companion", "Stop"), ("3", "api", "UserPromptSubmit")] {
+            stores.sessions.receive(SessionEvent(session: id, folder: folder, name: name))
+        }
         _ = stores.cards.add([Flashcard(front: "What is the capital of Oman?", back: "Muscat", deck: "Geography"), Flashcard(front: "ما أركان الإسلام؟", back: "خمسة", deck: "عام")])
         let island = IslandController(stores: stores)
         let model = island.model
@@ -93,6 +97,7 @@ enum Snapshots {
             save("rest-\(style.rawValue)", island.panel, backdrop, folder)
         }
         stores.live.preferences.rest = .notch
+        stores.live.preferences.hidden = []
         model.hoverChanged(true)
         RunLoop.main.run(until: .now + 0.9)
         for activity in stores.live.all {
@@ -119,7 +124,7 @@ enum Snapshots {
         model.expand()
         print("opens the explaining page:", model.tab)
         backdrop.close()
-        for (name, page) in [("settings-live", SettingsPage.live), ("settings-prayer", .prayer), ("settings-overview", .overview), ("settings-everyday", .everyday)] {
+        for (name, page) in [("settings-live", SettingsPage.live), ("settings-prayer", .prayer), ("settings-overview", .overview), ("settings-everyday", .everyday), ("settings-assistants", .assistants)] {
             let window = SettingsWindow.window(stores, page: page)
             window.orderFrontRegardless()
             RunLoop.main.run(until: .now + 0.6)

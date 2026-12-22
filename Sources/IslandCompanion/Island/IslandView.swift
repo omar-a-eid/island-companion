@@ -141,6 +141,10 @@ struct IslandView: View {
         case .cards: FlashcardsView(store: stores.cards, draft: model.binding(forDraftOf: tab))
         case .focus: FocusView(stores: stores, draft: model.binding(forDraftOf: tab), cardDraft: model.binding(forDraftOf: .cards))
         case .shelf: ShelfView(shelf: stores.shelf, clipboard: stores.clipboard, search: model.binding(forDraftOf: tab))
+        case .claude:
+            ClaudeView(sessions: stores.sessions, ask: stores.ask, isConnected: stores.connector.isOn, draft: model.binding(forDraftOf: tab)) {
+                SettingsWindow.show(stores, page: .assistants)
+            }
         case .device: DeviceView(store: stores.device)
         case .appearance: AppearanceView(store: stores.appearance) { SettingsWindow.show(stores) }
         }
@@ -226,6 +230,7 @@ extension IslandTab {
         case .tasbeeh: "circle.hexagonpath"
         case .focus: "timer"
         case .shelf: "tray"
+        case .claude: "sparkles"
         case .cards: "rectangle.on.rectangle.angled"
         case .device: "cpu"
         case .appearance: "paintpalette"
@@ -244,6 +249,7 @@ extension IslandTab {
         case .tasbeeh: "Tasbeeh"
         case .focus: "Focus and timers"
         case .shelf: "Files and clipboard"
+        case .claude: "Claude"
         case .cards: "Flashcards"
         case .device: "This Mac"
         case .appearance: "Appearance"

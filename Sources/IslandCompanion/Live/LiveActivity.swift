@@ -2,7 +2,7 @@ import Foundation
 
 /// Something the closed island can show beside the notch.
 enum LiveSource: String, Codable, CaseIterable {
-    case music, prayer, task, event, timer
+    case music, prayer, task, event, timer, claude
 
     var tab: IslandTab {
         switch self {
@@ -11,6 +11,7 @@ enum LiveSource: String, Codable, CaseIterable {
         case .task: .tasks
         case .event: .calendar
         case .timer: .focus
+        case .claude: .claude
         }
     }
 }
@@ -34,6 +35,7 @@ struct LiveActivity: Equatable, Identifiable {
     var timeZone = TimeZone.current
     var joinURL: URL?
     var countdown: Countdown?
+    var session: ClaudeSession?
 
     var id: LiveSource { source }
 }
@@ -51,6 +53,7 @@ struct LiveSchedule {
 
     var preferences = LivePreferences()
     var countdown: Countdown?
+    var session: ClaudeSession?
     var isMusicOn = false
     /// Also true for a song paused a while ago, which pointing at the notch can resume.
     var hasMusic = false
@@ -60,7 +63,7 @@ struct LiveSchedule {
 
     /// Happening now or within half an hour.
     func near(at now: Date) -> [LiveActivity] {
-        shown([timer, isMusicOn ? LiveActivity(source: .music) : nil, prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead)])
+        shown([timer, claude, isMusicOn ? LiveActivity(source: .music) : nil, prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead)])
     }
 
     /// Everything worth a look: what is near first, then what comes next.
@@ -72,6 +75,10 @@ struct LiveSchedule {
 
     private var timer: LiveActivity? {
         countdown.map { LiveActivity(source: .timer, title: $0.name, symbol: $0.symbol, countdown: $0) }
+    }
+
+    private var claude: LiveActivity? {
+        session.map { LiveActivity(source: .claude, title: $0.folder, symbol: "sparkles", session: $0) }
     }
 
     private func shown(_ activities: [LiveActivity?]) -> [LiveActivity] {

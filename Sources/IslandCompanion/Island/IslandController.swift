@@ -57,6 +57,9 @@ final class IslandController {
             stores.live.extraNotice = { [stores] in stores.morningNotice(at: $0) }
             stores.live.start { [model] in model.show($0) }
             stores.clipboard.start()
+            Bridge.updateLink()
+            stores.sessions.show = { [model, stores] in if !stores.live.preferences.mutedReminders.contains(.claude) { model.show($0) } }
+            stores.openConnector()
             KeyboardShortcuts.onKeyDown(for: .quickAdd) { [weak self] in self?.quickAdd() }
             stores.timers.start { [model] in
                 NSSound(named: "Glass")?.play()

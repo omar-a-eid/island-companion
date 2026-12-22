@@ -38,7 +38,7 @@ struct ClosedView: View {
             if isPeeking { TwoLines(title: player.current?.title ?? "", detail: player.current?.artist) }
         } else {
             Image(systemName: activity.symbol).font(.system(size: isPeeking ? 15 : 13, weight: .semibold)).foregroundStyle(accent)
-            if isPeeking { TwoLines(title: activity.title, detail: activity.date?.clock(in: activity.timeZone)) }
+            if isPeeking { TwoLines(title: activity.title, detail: activity.session?.status ?? activity.date?.clock(in: activity.timeZone)) }
         }
     }
 
@@ -60,6 +60,10 @@ struct ClosedView: View {
                 button(countdown.isPaused ? "Resume" : "Pause", countdown.isPaused ? "play.fill" : "pause.fill", action: timers.togglePause)
                 button("Stop", "stop.fill", action: timers.stop)
             }
+        } else if let session = activity.session {
+            Image(systemName: session.symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(session.state == .waiting ? .orange : .white.opacity(0.85))
+                .symbolEffect(.variableColor.iterative, isActive: session.state == .working && isPeeking && !reduceMotion)
+                .accessibilityLabel(Text(verbatim: session.status))
         } else if let date = activity.date {
             Text(verbatim: isPeeking ? TimeLabel.relative(date, now: center.now) : TimeLabel.minutes(date, now: center.now))
                 .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(.white.opacity(0.85))

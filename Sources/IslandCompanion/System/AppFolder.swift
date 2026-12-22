@@ -2,7 +2,12 @@ import Foundation
 
 /// The app's own files: `~/Library/Application Support/Island Companion`.
 enum AppFolder {
-    static let url = URL.applicationSupportDirectory.appending(path: "Island Companion", directoryHint: .isDirectory)
+    static let url: URL = {
+        #if DEBUG
+        if let folder = ProcessInfo.processInfo.environment["ISLAND_FOLDER"] { return URL(filePath: folder, directoryHint: .isDirectory) }
+        #endif
+        return URL.applicationSupportDirectory.appending(path: "Island Companion", directoryHint: .isDirectory)
+    }()
 }
 
 /// One value in one JSON file. A file that can't be read is set aside, never overwritten.

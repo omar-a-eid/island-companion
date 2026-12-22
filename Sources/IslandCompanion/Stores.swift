@@ -17,8 +17,13 @@ struct Stores {
     let clipboard: ClipboardStore
     let weather: WeatherStore
     let brief: BriefStore
+    let sessions = SessionStore()
+    let connector: ConnectorStore
+    let ask: AskStore
 
-    init(defaults: UserDefaults = .standard, folder: URL = AppFolder.url) {
+    init(defaults: UserDefaults = .standard, folder: URL = AppFolder.url, ask: AskStore = AskStore()) {
+        self.ask = ask
+        connector = ConnectorStore(defaults: defaults, folder: folder)
         cards = FlashcardStore(folder: folder)
         shelf = ShelfStore(folder: folder)
         clipboard = ClipboardStore(defaults: defaults)
@@ -29,7 +34,7 @@ struct Stores {
         tasbeeh = TasbeehStore(defaults: defaults)
         prayer = PrayerStore(defaults: defaults)
         timers = TimerStore(defaults: defaults)
-        live = LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: prayer, timers: timers)
+        live = LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: prayer, timers: timers, sessions: sessions)
     }
 
     func morningNotice(at now: Date) -> Notice? {
