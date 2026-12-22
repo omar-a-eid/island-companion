@@ -42,6 +42,18 @@ import Testing
         #expect(store.foremost(at: now + 3 * 3600) == nil)
     }
 
+    @Test func anErrorIsNotCalledFinishedAndAnInterruptionIsQuiet() {
+        let store = SessionStore()
+        var titles: [String] = []
+        store.show = { titles.append($0.title) }
+        store.receive(event("UserPromptSubmit"), at: now)
+        store.receive(event("StopFailure"), at: now + 60)
+        #expect(store.sessions.first?.state == .failed && titles == ["Claude stopped with an error"])
+        store.receive(event("UserPromptSubmit"), at: now + 70)
+        store.receive(event("Interrupt"), at: now + 200)
+        #expect(store.sessions.isEmpty && titles.count == 1)
+    }
+
     // MARK: Ask Claude
 
     @Test func sendsTheDocumentedRequest() throws {

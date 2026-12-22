@@ -19,7 +19,7 @@ struct SessionEvent: Codable, Equatable, Sendable {
 }
 
 struct ClaudeSession: Equatable, Identifiable {
-    enum State: Equatable { case working, waiting, finished }
+    enum State: Equatable { case working, waiting, finished, failed }
 
     let id: String
     var folder: String
@@ -32,7 +32,8 @@ struct ClaudeSession: Equatable, Identifiable {
         switch event.name {
         case "UserPromptSubmit", "PostToolUse": .working
         case "Notification": ["permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input"].contains(event.kind) ? .waiting : nil
-        case "Stop", "StopFailure", "Interrupt": .finished
+        case "Stop": .finished
+        case "StopFailure": .failed
         default: nil
         }
     }

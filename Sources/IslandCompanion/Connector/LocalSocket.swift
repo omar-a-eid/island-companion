@@ -1,6 +1,7 @@
 import Foundation
 import Network
 import os
+import Synchronization
 
 /// A door only this macOS account can open: a socket file in a private folder, with no network port.
 final class LocalSocket: Sendable {
@@ -9,6 +10,11 @@ final class LocalSocket: Sendable {
     static let longestLine = 4 * 1024 * 1024
     private static let logger = Logger(subsystem: "io.github.island-companion", category: "connector")
     private let listener: NWListener
+    private let open = Open()
+
+    private final class Open: Sendable {
+        let connections = Mutex<[ObjectIdentifier: NWConnection]>([:])
+    }
 
     static func url(in folder: URL = AppFolder.url) -> URL { folder.appending(path: "island.sock") }
 
@@ -20,15 +26,26 @@ final class LocalSocket: Sendable {
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .unix(path: url.path)
         listener = try NWListener(using: parameters)
-        listener.newConnectionHandler = { connection in
+        listener.newConnectionHandler = { [open] connection in
+            open.connections.withLock { $0[ObjectIdentifier(connection)] = connection }
             connection.start(queue: .global(qos: .userInitiated))
-            Task { await Self.serve(connection, handler) }
+            Task {
+                await Self.serve(connection, handler)
+                _ = open.connections.withLock { $0.removeValue(forKey: ObjectIdentifier(connection)) }
+            }
         }
         listener.stateUpdateHandler = { if case .failed(let error) = $0 { Self.logger.error("Connector stopped: \(error)") } }
         listener.start(queue: .global(qos: .userInitiated))
     }
 
-    func stop() { listener.cancel() }
+    /// Also cuts off assistants that are already connected.
+    func stop() {
+        listener.cancel()
+        open.connections.withLock { connections in
+            connections.values.forEach { $0.cancel() }
+            connections = [:]
+        }
+    }
 
     private static func serve(_ connection: NWConnection, _ handler: Handler) async {
         defer { connection.cancel() }

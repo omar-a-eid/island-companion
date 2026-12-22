@@ -71,24 +71,47 @@ import Testing
         for bad in ["tomorrow", "2027-13-40", ""] { #expect(throws: ToolError.self) { try IslandTools.date(bad) } }
     }
 
-    @Test func onlyThisAccountCanOpenTheSocketAndItCloses() async throws {
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let url = LocalSocket.url(in: folder)
-        let socket = try LocalSocket(url: url) { $0 + Data("!".utf8) }
+    /// Netcat stands in for an assistant's connection.
+    private func connect(to url: URL) async throws -> (client: Process, input: FileHandle, output: FileHandle) {
         for _ in 0..<100 where !FileManager.default.fileExists(atPath: url.path) { try await Task.sleep(for: .milliseconds(10)) }
-        let permissions = try FileManager.default.attributesOfItem(atPath: folder.path)[.posixPermissions] as? Int
-        #expect(permissions == 0o700)
-        let nc = Process(), output = Pipe(), input = Pipe()
-        nc.executableURL = URL(filePath: "/usr/bin/nc")
-        (nc.arguments, nc.standardInput, nc.standardOutput) = (["-U", "-w", "2", url.path], input, output)
-        try nc.run()
-        // Two messages, the second one split, prove that lines are put together correctly.
-        input.fileHandleForWriting.write(Data("one\ntw".utf8))
-        input.fileHandleForWriting.write(Data("o\n".utf8))
+        let client = Process(), output = Pipe(), input = Pipe()
+        client.executableURL = URL(filePath: "/usr/bin/nc")
+        (client.arguments, client.standardInput, client.standardOutput) = (["-U", "-w", "2", url.path], input, output)
+        try client.run()
+        return (client, input.fileHandleForWriting, output.fileHandleForReading)
+    }
+
+    private func read(_ count: Int, from output: FileHandle) -> String {
         var received = Data()
-        while received.count < 10, case let chunk = output.fileHandleForReading.availableData, !chunk.isEmpty { received += chunk }
-        nc.terminate()
-        #expect(String(decoding: received, as: UTF8.self) == "one!\ntwo!\n")
-        socket.stop()
+        while received.count < count, case let chunk = output.availableData, !chunk.isEmpty { received += chunk }
+        return String(decoding: received, as: UTF8.self)
+    }
+
+    @Test func joinsSplitMessagesInAPrivateFolder() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let socket = try LocalSocket(url: LocalSocket.url(in: folder)) { $0 + Data("!".utf8) }
+        defer { socket.stop() }
+        #expect(try FileManager.default.attributesOfItem(atPath: folder.path)[.posixPermissions] as? Int == 0o700)
+        let (client, input, output) = try await connect(to: LocalSocket.url(in: folder))
+        input.write(Data("one\ntw".utf8))
+        input.write(Data("o\n".utf8))
+        #expect(read(10, from: output) == "one!\ntwo!\n")
+        client.terminate()
+    }
+
+    @Test func turningItOffCutsOffAConnectedAssistant() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = ConnectorStore(defaults: UserDefaults(suiteName: folder.lastPathComponent)!, folder: folder)
+        store.handler = { $0 + Data("!".utf8) }
+        store.isOn = true
+        let (client, input, output) = try await connect(to: LocalSocket.url(in: folder))
+        input.write(Data("one\n".utf8))
+        #expect(read(5, from: output) == "one!\n")
+        store.isOn = false
+        signal(SIGPIPE, SIG_IGN)
+        try? input.write(contentsOf: Data("two\n".utf8))
+        #expect(read(1, from: output).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: LocalSocket.url(in: folder).path))
+        client.terminate()
     }
 }

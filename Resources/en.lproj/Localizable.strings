@@ -281,3 +281,5 @@
 "Create a key in the Claude Console" = "Create a key in the Claude Console";
 "Your questions go to Anthropic, which charges your API account for them; this is separate from a Claude subscription. The key stays in this Mac's keychain." = "Your questions go to Anthropic, which charges your API account for them; this is separate from a Claude subscription. The key stays in this Mac's keychain.";
 "Copy" = "Copy";
+"Stopped with an error" = "Stopped with an error";
+"Claude stopped with an error" = "Claude stopped with an error";
