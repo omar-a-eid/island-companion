@@ -16,7 +16,7 @@ For Apple silicon Macs (M1 or later) with macOS 15 or later. Xcode is not needed
 2. Move **Island Companion** to your Applications folder, then open it.
 3. macOS blocks it the first time, because it is not signed with a paid Apple certificate. Close the message, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-To update, quit the app, download it again and replace the old copy. macOS may then ask for its permissions again.
+To update, quit the app, download it again and replace the old copy. You may need to click **Open Anyway** again, but the permissions you gave normally stay.
 
 ### Build it yourself
 
@@ -104,7 +104,7 @@ If you connect an AI assistant, what it reads goes to the company that runs it. 
 
 ## Good to know
 
-- **Permissions after an update:** the app has no paid Apple certificate, so macOS may ask for access again.
+- **Permissions after an update:** downloaded versions share one signature, so macOS normally keeps them. If you build the app yourself, each build counts as a new app: click Connect again.
 - **Prayer times** can differ from your mosque by a few minutes. You can choose the method and adjust each prayer.
 - **Now playing and exact temperatures** use parts of macOS that Apple does not document, so a macOS update could stop them. The rest would keep working.
 - **Other apps' notifications** can't be shown: macOS gives apps no public way to read them.

@@ -1,7 +1,9 @@
 #!/bin/zsh
 # Builds dist/Island Companion.app for this Mac.
+# Set SIGN_AS to a certificate name so that macOS keeps the app's permissions between builds.
 set -euo pipefail
 cd "${0:A:h}"
+SIGN_AS="${SIGN_AS:--}"
 # SwiftUI's compiler plugin comes only with Xcode, not with the Command Line Tools.
 XCODE="${XCODE:-/Applications/Xcode.app}"
 if [[ "${DEVELOPER_DIR:-$(xcode-select -p 2>/dev/null)}" != *.app/* ]]; then
@@ -19,5 +21,5 @@ cp "$BUILD/libPlayerBridge.dylib" "$APP/Contents/Frameworks/"
 cp -R "$BUILD"/*.bundle "$APP/Contents/Resources/"
 cp Info.plist "$APP/Contents/"
 cp -R Resources/AppIcon.icns Resources/*.lproj LICENSE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
-codesign --force --sign - "$APP/Contents/Frameworks/libPlayerBridge.dylib"
-codesign --force --sign - "$APP"
+codesign --force --sign "$SIGN_AS" "$APP/Contents/Frameworks/libPlayerBridge.dylib"
+codesign --force --sign "$SIGN_AS" "$APP"
