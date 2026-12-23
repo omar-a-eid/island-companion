@@ -72,6 +72,30 @@ import Testing
         #expect(tookKeyboard)
     }
 
+    @Test func searchingLeavesNothingBehindAndKeepsAHalfWrittenEntry() {
+        let model = IslandModel()
+        model.captured = "Call Al"
+        model.cover(with: .search)
+        model.query = "invoice"
+        model.open(.tasks)
+        model.cover(with: .add)
+        #expect(model.captured == "Call Al" && model.query.isEmpty)
+        model.cover(with: .search)
+        model.query = "invoice"
+        model.collapse()
+        #expect(model.query.isEmpty)
+    }
+
+    @Test func aNewPageStartsOneFullWidthAwayWhereverItIs() {
+        let model = IslandModel()
+        model.reducesMotion = true
+        model.open(.nowPlaying)
+        #expect(model.slideWidth(to: .tasks) == model.size.width)
+        model.open(.tasks)
+        #expect(model.slideWidth(to: .notes) == model.size.width - IslandModel.listWidth)
+        #expect(model.slideWidth(to: .prayer) == model.size.width)
+    }
+
     @Test func theWelcomeIsShownOnce() throws {
         let suite = "welcome-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))

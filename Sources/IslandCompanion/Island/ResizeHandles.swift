@@ -13,6 +13,8 @@ struct ResizeHandles: View {
     private enum Grip { case left, right, bottom, bottomLeft, bottomRight }
 
     private static let corner: CGFloat = 34
+    /// The margins around the pages: a grip never covers what is on them.
+    private static let side = IslandView.sideInset - 3
     private static let bottom: CGFloat = 14
     private static let barLength: CGFloat = 40
     private static let barWidth: CGFloat = 4
@@ -23,9 +25,9 @@ struct ResizeHandles: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             HStack(spacing: 0) {
-                handle(.left, side: -1, isVertical: false, .leading) { bar(.left, isUpright: true).padding(.leading, 6) }.frame(width: IslandView.sideInset - 3)
+                handle(.left, side: -1, isVertical: false, .leading) { bar(.left, isUpright: true).padding(.leading, 6) }.frame(width: Self.side)
                 Spacer(minLength: 0)
-                handle(.right, side: 1, isVertical: false, .trailing) { bar(.right, isUpright: true).padding(.trailing, 6) }.frame(width: IslandView.sideInset - 3)
+                handle(.right, side: 1, isVertical: false, .trailing) { bar(.right, isUpright: true).padding(.trailing, 6) }.frame(width: Self.side)
             }
             .padding(.top, 40).padding(.bottom, Self.corner)
             handle(.bottom, side: 0, isVertical: true, .bottom) { bar(.bottom, isUpright: false) }.frame(height: Self.bottom)
@@ -72,7 +74,7 @@ struct ResizeHandles: View {
     private func handle(_ grip: Grip, side: CGFloat, isVertical: Bool, _ position: FrameResizePosition, @ViewBuilder mark: () -> some View) -> some View {
         mark()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
+            .contentShape(Margin(corner: side != 0 && isVertical ? side : nil, width: Self.side, height: Self.bottom))
             .pointerStyle(.frameResize(position: position))
             .onHover { isInside in
                 if isInside { hovered = grip } else if hovered == grip { hovered = nil }
@@ -91,5 +93,19 @@ struct ResizeHandles: View {
             })
             .simultaneousGesture(TapGesture(count: 2).onEnded { resize(.set(IslandGeometry.defaultSize)) })
             .accessibilityHidden(true)
+    }
+}
+
+/// A whole edge, or at a corner only its side and bottom margins.
+private struct Margin: Shape {
+    let corner: CGFloat?
+    let width: CGFloat
+    let height: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        guard let corner else { return Path(rect) }
+        var path = Path(CGRect(x: corner < 0 ? rect.minX : rect.maxX - width, y: rect.minY, width: width, height: rect.height))
+        path.addRect(CGRect(x: rect.minX, y: rect.maxY - height, width: rect.width, height: height))
+        return path
     }
 }

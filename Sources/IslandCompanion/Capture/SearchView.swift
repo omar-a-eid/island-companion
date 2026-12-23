@@ -12,13 +12,13 @@ struct SearchView: View {
     private var results: [IslandSearch.Result] {
         IslandSearch(
             tasks: stores.agenda.tasks, events: stores.agenda.upcoming(at: .now), notes: stores.notes.notes, cards: stores.cards.cards, canAsk: stores.ask.hasKey && !stores.ask.isAsking
-        ).results(for: model.captured)
+        ).results(for: model.query)
     }
 
     var body: some View {
         let results = results
         VStack(spacing: 8) {
-            EntryField(prompt: "Find anything, or type something to add", text: $model.captured) { choose(selected, from: results) }
+            EntryField(prompt: "Find anything, or type something to add", text: $model.query) { choose(selected, from: results) }
                 .focused($isFocused)
                 .disabled(isSaving)
                 .onKeyPress(.downArrow) { move(1, in: results) }
@@ -42,7 +42,7 @@ struct SearchView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { isFocused = true }
-        .onChange(of: model.captured) { (selected, hasFailed) = (0, false) }
+        .onChange(of: model.query) { (selected, hasFailed) = (0, false) }
     }
 
     private func move(_ step: Int, in results: [IslandSearch.Result]) -> KeyPress.Result {

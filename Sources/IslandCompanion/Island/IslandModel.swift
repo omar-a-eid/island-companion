@@ -38,19 +38,25 @@ final class IslandModel {
     var closedSide: CGFloat { isPeeking || notice != nil ? IslandGeometry.peekSide : restSide }
     /// The list of a place's pages, beside the page.
     static let listWidth: CGFloat = 116
-    var list: [IslandTab] { tab.place.hasList ? pages.filter { $0.place == tab.place } : [] }
-    var pageWidth: CGFloat { size.width - (list.isEmpty ? 0 : Self.listWidth) }
+    func list(of place: IslandPlace) -> [IslandTab] { place.hasList ? pages.filter { $0.place == place } : [] }
+    /// Pages of one place slide beside their list, which stays. Another place brings its own, so everything moves.
+    func slideWidth(to other: IslandTab) -> CGFloat {
+        size.width - (other.place == tab.place && tab.place.hasList ? Self.listWidth : 0)
+    }
     @ObservationIgnored var willGrow: (() -> Void)?
 
     /// How far the current page has moved, in screen points, and the page showing beside it.
     private(set) var travel: CGFloat = 0
     private(set) var neighbour: Neighbour?
+    /// Counts page changes, so the view can start each slide once the new page is in place.
+    private(set) var turns = 0
     @ObservationIgnored var isRightToLeft = false
     @ObservationIgnored var reducesMotion = false
     @ObservationIgnored private var slide = 0
 
     var isResizing = false { didSet { if !isResizing, !isHovering { scheduleClose() } } }
-    private(set) var cover: Cover?
+    private(set) var cover: Cover? { didSet { if cover != .search { query = "" } } }
+    var query = ""
     var captured = ""
     private var drafts: [IslandTab: String] = [:]
     var draft: String {
@@ -102,7 +108,6 @@ final class IslandModel {
     }
 
     func cover(with cover: Cover) {
-        if cover == .search { captured = "" }
         self.cover = cover
         pending?.cancel()
         setExpanded(true)
@@ -157,15 +162,16 @@ final class IslandModel {
         let side = distance > 0 ? -1 : 1
         if let target = page(at: offset(forSide: side)) {
             neighbour = Neighbour(tab: target, side: side)
-            travel = min(max(distance, -pageWidth), pageWidth)
+            let width = slideWidth(to: target)
+            travel = min(max(distance, -width), width)
         } else {
             neighbour = nil
-            travel = Swipe.rubberBand(distance, width: pageWidth)
+            travel = Swipe.rubberBand(distance, width: size.width)
         }
     }
 
     func endDrag(velocity: CGFloat) {
-        let step = Swipe.step(travel: travel, velocity: velocity, width: pageWidth)
+        let step = Swipe.step(travel: travel, velocity: velocity, width: neighbour.map { slideWidth(to: $0.tab) } ?? size.width)
         if step != 0, let target = page(at: offset(forSide: -step)) {
             change(to: target, side: -step)
         } else {
@@ -184,12 +190,13 @@ final class IslandModel {
     // The new page takes over at the exact spot it was showing, then both slide the rest of the way.
     private func change(to target: IslandTab, side: Int) {
         neighbour = Neighbour(tab: tab, side: -side)
+        travel += CGFloat(side) * slideWidth(to: target)
         tab = target
-        travel += CGFloat(side) * pageWidth
-        settle()
+        turns += 1
+        if !isExpanded { (travel, neighbour) = (0, nil) }
     }
 
-    private func settle() {
+    func settle() {
         slide += 1
         let current = slide
         withAnimation(reducesMotion ? nil : .spring(duration: 0.36, bounce: 0)) {
@@ -224,6 +231,7 @@ final class IslandModel {
         if expanded {
             // Reaching for a notice opens the page it is about.
             if let page = notice?.tab { tab = page }
+            (travel, neighbour) = (0, nil)
             willExpand?()
             isPeeking = false
         }

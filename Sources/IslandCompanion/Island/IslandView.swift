@@ -111,17 +111,12 @@ struct IslandView: View {
     private var expanded: some View {
         VStack(spacing: 0) {
             topBar.frame(height: model.geometry.notchSize.height)
-            HStack(spacing: 0) {
-                if !model.list.isEmpty { pageList }
-                Pager(model: model, width: model.pageWidth) { tab in
-                    page(tab)
-                        .padding(EdgeInsets(top: 8, leading: tab.place.hasList ? 12 : Self.sideInset, bottom: Theme.gutter, trailing: Self.sideInset))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .environment(\.layoutDirection, Self.layoutDirection)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
-            }
+            Pager(model: model, layoutDirection: Self.layoutDirection) { tab in
+                page(tab)
+                    .padding(EdgeInsets(top: 8, leading: tab.place.hasList ? 12 : Self.sideInset, bottom: Theme.gutter, trailing: Self.sideInset))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } list: { pageList($0) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(mouseDrag)
             .opacity(model.cover == nil ? 1 : 0)
@@ -203,13 +198,13 @@ struct IslandView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private var pageList: some View {
+    private func pageList(_ place: IslandPlace) -> some View {
         ScrollView {
-            VStack(spacing: 0) { ForEach(model.list, id: \.self, content: pageButton) }
+            VStack(spacing: 0) { ForEach(model.list(of: place), id: \.self, content: pageButton) }
         }
         .scrollIndicators(.never)
         .scrollBounceBehavior(.basedOnSize)
-        .padding(.top, 8).padding(.bottom, 6).padding(.leading, Self.sideInset)
+        .padding(.top, 7).padding(.bottom, 15).padding(.leading, Self.sideInset)
         .frame(width: IslandModel.listWidth)
         .animation(selectionMotion, value: model.tab)
     }
@@ -225,7 +220,7 @@ struct IslandView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 6).frame(height: 24)
-            .background { if isSelected { selection.matchedGeometryEffect(id: "page", in: tabs) } }
+            .background { if isSelected { selection.matchedGeometryEffect(id: tab.place, in: tabs) } }
         }
         .buttonStyle(PressableStyle(pressedScale: 0.96))
         .accessibilityLabel(tab.title)

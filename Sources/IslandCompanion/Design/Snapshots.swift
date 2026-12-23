@@ -71,16 +71,23 @@ enum Snapshots {
         model.captured = "Call Ali tomorrow 3pm"
         island.quickAdd()
         save("quick-add", island.panel, backdrop, folder)
-        model.captured = ""
         model.open(.notes)
         model.cover(with: .search)
         save("search-empty", island.panel, backdrop, folder)
-        model.captured = "invoice"
+        model.query = "invoice"
         save("search", island.panel, backdrop, folder)
         model.open(.tasks)
         model.drag(to: 260)
         save("mid-swipe", island.panel, backdrop, folder)
         model.endDrag(velocity: 0)
+        model.open(.nowPlaying)
+        RunLoop.main.run(until: .now + 0.8)
+        model.drag(to: model.isRightToLeft ? 300 : -300)
+        save("mid-crossing", island.panel, backdrop, folder)
+        model.endDrag(velocity: 0)
+        RunLoop.main.run(until: .now + 0.8)
+        model.open(.tasks)
+        for frame in 1...4 { save("crossing-\(frame)", island.panel, backdrop, folder, after: 0.04) }
         stores.appearance.accent = .custom(hue: 0.93)
         model.open(.overview)
         save("overview-custom", island.panel, backdrop, folder)
@@ -216,8 +223,8 @@ enum Snapshots {
     private typealias Capture = @convention(c) (CGRect, CFArray, UInt32) -> Unmanaged<CGImage>?
 
     // The SDK hides this call, but it still composites a process's own windows without screen recording access.
-    private static func save(_ name: String, _ panel: NSPanel, _ backdrop: NSWindow, _ folder: URL) {
-        RunLoop.main.run(until: .now + 0.8)
+    private static func save(_ name: String, _ panel: NSPanel, _ backdrop: NSWindow, _ folder: URL, after wait: TimeInterval = 0.8) {
+        RunLoop.main.run(until: .now + wait)
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray") else { return print("no capture") }
         var ids = [panel, backdrop].map { UnsafeRawPointer(bitPattern: $0.windowNumber) }
         guard let list = CFArrayCreate(nil, &ids, ids.count, nil),
