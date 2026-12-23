@@ -101,6 +101,7 @@ struct ClosedView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle(pressedScale: 0.86))
+        .modifier(SettledClicks(layout: isPeeking))
         .help(title)
         .accessibilityLabel(title)
     }
@@ -112,6 +113,23 @@ struct ClosedView: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The island changes under a still pointer when a notice ends or it grows, so a button that has just appeared or moved
+/// would take a click meant for the island. Until it settles the click falls through and opens the island.
+private struct SettledClicks: ViewModifier {
+    private static let settleTime = Duration.milliseconds(400)
+    let layout: Bool
+    @State private var settledLayout: Bool?
+
+    func body(content: Content) -> some View {
+        content
+            .allowsHitTesting(settledLayout == layout)
+            .task(id: layout) {
+                try? await Task.pause(for: Self.settleTime)
+                if !Task.isCancelled { settledLayout = layout }
+            }
     }
 }
 
