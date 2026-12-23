@@ -25,17 +25,12 @@ struct CalendarView: View {
 struct JoinButton: View {
     let url: URL
     @Environment(\.openURL) private var openURL
-    @Environment(\.accent) private var accent
 
     var body: some View {
         Button { openURL(url) } label: {
             Label("Join", systemImage: "video.fill")
-                .font(.system(size: 11, weight: .semibold))
-                .padding(.horizontal, 10)
-                .frame(height: 22)
-                .accentPill(accent)
         }
-        .buttonStyle(PressableStyle())
+        .buttonStyle(.action(isCompact: true))
         .help(url.host() ?? "")
     }
 }

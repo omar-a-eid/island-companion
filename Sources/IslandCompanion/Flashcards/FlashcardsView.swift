@@ -6,7 +6,6 @@ struct FlashcardsView: View {
     @Binding var draft: String
     @State private var shownAnswer: Flashcard.ID?
     @State private var isConfirmingDelete = false
-    @Environment(\.accent) private var accent
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { timeline in
@@ -47,7 +46,7 @@ struct FlashcardsView: View {
                 Text("\(store.due(at: now).count) due").monospacedDigit()
                 if store.canUndo { IconButton(title: "Undo last answer", symbol: "arrow.uturn.backward", action: store.undo) }
                 if isConfirmingDelete {
-                    Button("Delete?") { store.delete(card); isConfirmingDelete = false }.buttonStyle(PressableStyle()).foregroundStyle(.red)
+                    Button("Delete?") { store.delete(card); isConfirmingDelete = false }.buttonStyle(.action(.danger, isCompact: true))
                 } else {
                     IconButton(title: "Delete card", symbol: "trash") { isConfirmingDelete = true }
                 }
@@ -73,9 +72,9 @@ struct FlashcardsView: View {
 
     private func showButton(_ card: Flashcard) -> some View {
         Button { shownAnswer = card.id } label: {
-            Text("Show answer").font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 30).accentPill(accent)
+            Text("Show answer")
         }
-        .buttonStyle(PressableStyle())
+        .buttonStyle(.action(fillsWidth: true))
         .keyboardShortcut(draft.isEmpty ? KeyboardShortcut(.space, modifiers: []) : nil)
     }
 
@@ -118,7 +117,7 @@ struct FlashcardsView: View {
             }
             .font(.system(size: 12)).foregroundStyle(Theme.secondaryText)
             if store.canUndo {
-                Button("Undo last answer", action: store.undo).buttonStyle(PressableStyle()).font(.system(size: 12, weight: .semibold)).foregroundStyle(accent)
+                Button("Undo last answer", action: store.undo).buttonStyle(.action(.quiet))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

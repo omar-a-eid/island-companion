@@ -77,8 +77,8 @@ struct ClaudeView: View {
     private func setUp(_ text: LocalizedStringKey) -> some View {
         VStack(spacing: 8) {
             Text(text).font(.system(size: 12)).foregroundStyle(Theme.secondaryText).multilineTextAlignment(.center)
-            Button(action: openSettings) { Text("Set up").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 14).frame(height: 24).accentPill(accent) }
-                .buttonStyle(PressableStyle())
+            Button(action: openSettings) { Text("Set up") }
+                .buttonStyle(.action())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

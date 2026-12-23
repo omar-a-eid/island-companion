@@ -11,9 +11,9 @@ struct PrayerView: View {
                 Image(systemName: "moon.stars").font(.system(size: 26, weight: .medium)).foregroundStyle(accent)
                 Text("Choose your city to see prayer times").font(.system(size: 13, weight: .semibold))
                 Button(action: openSettings) {
-                    Text("Choose a city").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 14).frame(height: 28).accentPill(accent)
+                    Text("Choose a city")
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(.action())
                 Text("Times are calculated on this Mac.").font(.system(size: 11)).foregroundStyle(Theme.secondaryText)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

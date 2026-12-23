@@ -12,6 +12,7 @@ struct IslandSurface: View {
         ZStack {
             if isGlass { glass }
             belowNotch
+            if isGlass { rim }
             if isGlass, let backdrop { cover(backdrop).transition(.opacity) }
         }
         .animation(.easeOut(duration: 0.35), value: backdrop)
@@ -22,9 +23,16 @@ struct IslandSurface: View {
         VStack(spacing: 0) {
             Color.black.frame(height: notchSize.height)
             LinearGradient(
-                colors: [.black, .black.opacity(isGlass ? 0.62 : 1), .black.opacity(isGlass ? 0.5 : 1)],
+                colors: [.black, .black.opacity(isGlass ? 0.42 : 1), .black.opacity(isGlass ? 0.26 : 1)],
                 startPoint: .top, endPoint: .bottom)
         }
+    }
+
+    /// Light caught along the lower edge, as on a thick pane.
+    private var rim: some View {
+        shape.stroke(.white.opacity(0.55), lineWidth: 3).blur(radius: 3)
+            .mask { LinearGradient(colors: [.clear, .clear, .black], startPoint: .top, endPoint: .bottom) }
+            .allowsHitTesting(false)
     }
 
     private func cover(_ image: NSImage) -> some View {
@@ -75,15 +83,6 @@ extension View {
         return background(.white.opacity(isRaised ? 0.13 : 0.08), in: shape)
             .overlay {
                 shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.24), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
-                    .allowsHitTesting(false)
-            }
-    }
-
-    func accentPill(_ accent: Color) -> some View {
-        foregroundStyle(.black)
-            .background(accent.gradient, in: .capsule)
-            .overlay {
-                Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
                     .allowsHitTesting(false)
             }
     }

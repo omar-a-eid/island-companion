@@ -61,10 +61,9 @@ struct FocusView: View {
             ForEach(minutes, id: \.self) { minutes in
                 Button { start(minutes) } label: {
                     Text(verbatim: Duration.seconds(minutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated)))
-                        .font(.system(size: 12, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity).frame(height: 30).pane(radius: 10, isRaised: true)
+                        .monospacedDigit().minimumScaleFactor(0.8)
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(.action(.quiet, fillsWidth: true))
             }
         }
     }
@@ -95,10 +94,10 @@ struct FocusView: View {
                     }
             }
             .frame(maxWidth: 260).accessibilityHidden(true)
-            HStack(spacing: 6) {
-                IconButton(title: countdown.isPaused ? "Resume" : "Pause", symbol: countdown.isPaused ? "play.fill" : "pause.fill", action: timers.togglePause)
-                IconButton(title: "Add 5 minutes", symbol: "goforward.5") { timers.extend(by: 5) }
-                IconButton(title: "Stop", symbol: "stop.fill", action: timers.stop)
+            HStack(spacing: 10) {
+                IconButton(title: countdown.isPaused ? "Resume" : "Pause", symbol: countdown.isPaused ? "play.fill" : "pause.fill", isProminent: true, action: timers.togglePause)
+                IconButton(title: "Add 5 minutes", symbol: "goforward.5", isProminent: true) { timers.extend(by: 5) }
+                IconButton(title: "Stop", symbol: "stop.fill", isProminent: true, action: timers.stop)
             }
         }
         .padding(12)
@@ -112,9 +111,9 @@ struct FocusView: View {
                 Text("Did you finish it?").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondaryText)
                 Text(verbatim: task.title).font(.system(size: 14, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
                 Button { stores.agenda.setDone(true, task) } label: {
-                    Label("Done", systemImage: "checkmark").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 16).frame(height: 28).accentPill(accent)
+                    Label("Done", systemImage: "checkmark")
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(.action())
             }
             .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity).pane(radius: Theme.innerCorner)
         } else if !stores.cards.due(at: .now).isEmpty {

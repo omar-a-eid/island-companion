@@ -76,7 +76,7 @@ private struct TaskRow: View {
                 }
                 if isConfirming {
                     Button("Delete?") { agenda.delete(task) }
-                        .buttonStyle(PressableStyle()).font(.system(size: 11, weight: .semibold)).foregroundStyle(.red)
+                        .buttonStyle(.action(.danger, isCompact: true))
                 } else {
                     IconButton(title: "Delete task", symbol: "trash") { isConfirming = true }
                 }

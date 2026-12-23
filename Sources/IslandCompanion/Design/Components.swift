@@ -7,7 +7,6 @@ struct AccessPrompt: View {
     let settingsPane: String
     let connect: () async -> Void
     @Environment(\.openURL) private var openURL
-    @Environment(\.accent) private var accent
 
     var body: some View {
         VStack(spacing: 8) {
@@ -23,12 +22,8 @@ struct AccessPrompt: View {
                 }
             } label: {
                 Text(access == .denied ? "Open System Settings" : "Connect")
-                    .font(.system(size: 12, weight: .semibold))
-                    .padding(.horizontal, 14)
-                    .frame(height: 24)
-                    .accentPill(accent)
             }
-            .buttonStyle(PressableStyle())
+            .buttonStyle(.action())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

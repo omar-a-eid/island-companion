@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Theme {
-    static let secondaryText = Color.white.opacity(0.62)
+    static let secondaryText = Color.white.opacity(0.74)
     static let outerCorner: CGFloat = 32
     static let gutter: CGFloat = 16
     /// Concentric with the island: the same centre, one gutter further in.
@@ -20,31 +20,6 @@ struct PressableStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? pressedScale : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
-    }
-}
-
-struct IconButton: View {
-    let title: LocalizedStringKey
-    let symbol: String
-    var isSelected = false
-    let action: () -> Void
-    @State private var isHovering = false
-    @Environment(\.accent) private var accent
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .symbolRenderingMode(.monochrome)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isSelected ? accent : isHovering ? .white : Theme.secondaryText)
-                .frame(width: 30, height: 24)
-                .background(isSelected || isHovering ? Theme.fill : .clear, in: .capsule)
-        }
-        .buttonStyle(PressableStyle(pressedScale: 0.92))
-        .onHover { isHovering = $0 }
-        .help(title)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

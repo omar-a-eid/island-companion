@@ -98,8 +98,8 @@ struct ShelfView: View {
     private func prompt(_ text: LocalizedStringKey, button: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         VStack(spacing: 8) {
             Text(text).font(.system(size: 11)).foregroundStyle(Theme.secondaryText).multilineTextAlignment(.center).minimumScaleFactor(0.85)
-            Button(action: action) { Text(button).font(.system(size: 12, weight: .semibold)).padding(.horizontal, 14).frame(height: 24).accentPill(accent) }
-                .buttonStyle(PressableStyle())
+            Button(action: action) { Text(button) }
+                .buttonStyle(.action())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
