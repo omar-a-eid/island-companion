@@ -42,7 +42,7 @@ struct SettingsView: View {
         TabView(selection: $selection.page) {
             LiveSettings(live: stores.live).tabItem { Label("Beside the notch", systemImage: "rectangle.topthird.inset.filled") }.tag(SettingsPage.live)
             OverviewSettings(appearance: stores.appearance).tabItem { Label("Now", systemImage: "square.grid.2x2") }.tag(SettingsPage.overview)
-            EverydaySettings(brief: stores.brief, weather: stores.weather, hasPlace: stores.prayer.settings.place?.isValid == true)
+            EverydaySettings(brief: stores.brief, learn: stores.learn, weather: stores.weather, hasPlace: stores.prayer.settings.place?.isValid == true)
                 .tabItem { Label("Every day", systemImage: "sun.horizon") }.tag(SettingsPage.everyday)
             PrayerSettingsForm(store: stores.prayer).tabItem { Label("Prayer times", systemImage: "moon.stars") }.tag(SettingsPage.prayer)
             AssistantSettings(connector: stores.connector, ask: stores.ask).tabItem { Label("AI assistants", systemImage: "sparkles") }.tag(SettingsPage.assistants)

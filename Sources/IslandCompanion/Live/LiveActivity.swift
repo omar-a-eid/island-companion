@@ -38,6 +38,8 @@ struct LiveActivity: Equatable, Identifiable {
     var countdown: Countdown?
     var session: ClaudeSession?
     var pinCount = 0
+    /// The task's or event's own identifier.
+    var item: String?
 
     var id: LiveSource { source }
 }
@@ -117,11 +119,11 @@ struct LiveSchedule {
     private func event(at now: Date, within limit: TimeInterval) -> LiveActivity? {
         events.first {
             !$0.isAllDay && $0.end > now && $0.start.addingTimeInterval(Self.eventStays) > now && $0.start.timeIntervalSince(now) <= limit
-        }.map { LiveActivity(source: .event, title: $0.title, symbol: "calendar", date: $0.start, joinURL: $0.joinURL) }
+        }.map { LiveActivity(source: .event, title: $0.title, symbol: "calendar", date: $0.start, joinURL: $0.joinURL, item: $0.id) }
     }
 
     private static func activity(_ task: TaskItem) -> LiveActivity {
-        LiveActivity(source: .task, title: task.title, symbol: "checkmark.circle", date: task.due)
+        LiveActivity(source: .task, title: task.title, symbol: "checkmark.circle", date: task.due, item: task.id)
     }
 
     // MARK: Reminders

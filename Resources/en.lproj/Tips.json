@@ -1,0 +1,234 @@
+[
+ {
+  "id": "programming-1",
+  "topic": "programming",
+  "level": 1,
+  "title": "Name the reason, not the type",
+  "text": "A name like retryDelay tells the reader more than number or data. If a name needs a comment, the name is not finished."
+ },
+ {
+  "id": "programming-2",
+  "topic": "programming",
+  "level": 1,
+  "title": "Read the error from the top",
+  "text": "The first error is usually the real one; the rest often follow from it. Fix it, then run again before reading further."
+ },
+ {
+  "id": "programming-3",
+  "topic": "programming",
+  "level": 1,
+  "title": "Make it fail first",
+  "text": "Before fixing a bug, write the test that shows it. If the test passes before your fix, it is testing something else."
+ },
+ {
+  "id": "programming-4",
+  "topic": "programming",
+  "level": 2,
+  "title": "The N+1 query",
+  "text": "Loading a list and then one query per row is fast with 10 rows and painful with 10,000. Ask for the related rows in one query."
+ },
+ {
+  "id": "programming-5",
+  "topic": "programming",
+  "level": 2,
+  "title": "Make retries safe",
+  "text": "A network call can succeed and still look failed. Give each request a unique key, so sending it twice changes things once."
+ },
+ {
+  "id": "programming-6",
+  "topic": "programming",
+  "level": 2,
+  "title": "Column order in an index",
+  "text": "An index on (country, city) helps a search by country, or by both, but usually not by city alone. Put first what you always filter by."
+ },
+ {
+  "id": "programming-7",
+  "topic": "programming",
+  "level": 3,
+  "title": "Write skew",
+  "text": "Two transactions each read a rule as true, then each write a different row, and together they break the rule. Snapshot isolation allows this; serializable isolation, or locking what you read, prevents it."
+ },
+ {
+  "id": "programming-8",
+  "topic": "programming",
+  "level": 3,
+  "title": "Cache stampede",
+  "text": "When a popular cache entry expires, every request rebuilds it at once. Let one request rebuild while the others get the old value, and vary expiry times a little."
+ },
+ {
+  "id": "marketing-1",
+  "topic": "marketing",
+  "level": 1,
+  "title": "Say what it does for them",
+  "text": "People buy the result. \"Send an invoice in one minute\" says more than \"powerful invoicing module\"."
+ },
+ {
+  "id": "marketing-2",
+  "topic": "marketing",
+  "level": 1,
+  "title": "One page, one action",
+  "text": "Every extra button competes with the one that matters. Decide what a visitor should do and make the rest quieter."
+ },
+ {
+  "id": "marketing-3",
+  "topic": "marketing",
+  "level": 1,
+  "title": "Use the customer's words",
+  "text": "Copy phrases from reviews, calls and messages into your headlines. They already describe the problem the way buyers think about it."
+ },
+ {
+  "id": "marketing-4",
+  "topic": "marketing",
+  "level": 2,
+  "title": "Lead with the objection",
+  "text": "If price, trust or effort stops people, answer it near the button, not in the FAQ."
+ },
+ {
+  "id": "marketing-5",
+  "topic": "marketing",
+  "level": 2,
+  "title": "Compare cost with lifetime value",
+  "text": "A customer who costs 100 and brings 80 once is a loss; one who brings 80 every quarter is not. Look at both numbers together."
+ },
+ {
+  "id": "marketing-6",
+  "topic": "marketing",
+  "level": 2,
+  "title": "Arabic is not a translation step",
+  "text": "Write the Arabic from the idea, not from the English line. Then check length, direction and tone in the real layout."
+ },
+ {
+  "id": "marketing-7",
+  "topic": "marketing",
+  "level": 3,
+  "title": "Test for lift, not for clicks",
+  "text": "An ad can collect sales that would have happened anyway. Hold back a small group that never sees it and compare."
+ },
+ {
+  "id": "marketing-8",
+  "topic": "marketing",
+  "level": 3,
+  "title": "Position against the real alternative",
+  "text": "Often you compete with a spreadsheet, or with doing nothing. Show why today's habit costs more than changing it."
+ },
+ {
+  "id": "productivity-1",
+  "topic": "productivity",
+  "level": 1,
+  "title": "Write the next step",
+  "text": "\"Website\" is not a task. \"Send Ali the three photos\" is. Start with a verb and you will know where to begin."
+ },
+ {
+  "id": "productivity-2",
+  "topic": "productivity",
+  "level": 1,
+  "title": "Two minutes or a list",
+  "text": "If it takes under two minutes, do it now. If not, write it down and return to what you were doing."
+ },
+ {
+  "id": "productivity-3",
+  "topic": "productivity",
+  "level": 1,
+  "title": "Leave yourself a note",
+  "text": "Before you stop, write one line about what comes next. Tomorrow starts faster."
+ },
+ {
+  "id": "productivity-4",
+  "topic": "productivity",
+  "level": 2,
+  "title": "Batch the small things",
+  "text": "Every switch leaves part of your attention behind. Answer messages at set times and keep the rest of the day whole."
+ },
+ {
+  "id": "productivity-5",
+  "topic": "productivity",
+  "level": 2,
+  "title": "Plan for your usual day",
+  "text": "We plan for a perfect day and get a normal one. Look at how long the last similar task really took, and use that."
+ },
+ {
+  "id": "productivity-6",
+  "topic": "productivity",
+  "level": 2,
+  "title": "Decide when you will stop",
+  "text": "A task without an end grows. Set the time or the \"good enough\" before you start."
+ },
+ {
+  "id": "productivity-7",
+  "topic": "productivity",
+  "level": 3,
+  "title": "Work on the bottleneck",
+  "text": "Speeding up any step except the slowest one changes little. Find where work waits, and put your effort there."
+ },
+ {
+  "id": "productivity-8",
+  "topic": "productivity",
+  "level": 3,
+  "title": "Reversible or not",
+  "text": "Decide quickly when you can undo it. Slow down only for the few choices you can't."
+ },
+ {
+  "id": "islam-1",
+  "topic": "islam",
+  "level": 1,
+  "title": "Surah Ash-Sharh",
+  "text": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا\nBut lo! with hardship goeth ease,",
+  "source": "Quran 94:5, tr. Pickthall"
+ },
+ {
+  "id": "islam-2",
+  "topic": "islam",
+  "level": 1,
+  "title": "Surah Ar-Ra'd",
+  "text": "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ\nVerily in the remembrance of Allah do hearts find rest!",
+  "source": "Quran 13:28, tr. Pickthall"
+ },
+ {
+  "id": "islam-3",
+  "topic": "islam",
+  "level": 1,
+  "title": "Surah Taa-Haa",
+  "text": "وَقُلْ رَبِّ زِدْنِي عِلْمًا\nand say: My Lord! Increase me in knowledge.",
+  "source": "Quran 20:114, tr. Pickthall"
+ },
+ {
+  "id": "islam-4",
+  "topic": "islam",
+  "level": 1,
+  "title": "Surah Ibrahim",
+  "text": "لَئِنْ شَكَرْتُمْ لَأَزِيدَنَّكُمْ\nIf ye give thanks, I will give you more;",
+  "source": "Quran 14:7, tr. Pickthall"
+ },
+ {
+  "id": "islam-5",
+  "topic": "islam",
+  "level": 2,
+  "title": "Surah Al-Baqara",
+  "text": "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا\nAllah tasketh not a soul beyond its scope.",
+  "source": "Quran 2:286, tr. Pickthall"
+ },
+ {
+  "id": "islam-6",
+  "topic": "islam",
+  "level": 2,
+  "title": "Surah Az-Zumar",
+  "text": "لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ\nDespair not of the mercy of Allah, Who forgiveth all sins.",
+  "source": "Quran 39:53, tr. Pickthall"
+ },
+ {
+  "id": "islam-7",
+  "topic": "islam",
+  "level": 2,
+  "title": "Surah Al-Baqara",
+  "text": "اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ\nSeek help in steadfastness and prayer. Lo! Allah is with the steadfast.",
+  "source": "Quran 2:153, tr. Pickthall"
+ },
+ {
+  "id": "islam-8",
+  "topic": "islam",
+  "level": 3,
+  "title": "Surah At-Talaaq",
+  "text": "وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ\nAnd whosoever putteth his trust in Allah, He will suffice him.",
+  "source": "Quran 65:3, tr. Pickthall"
+ }
+]

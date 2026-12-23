@@ -21,7 +21,9 @@ struct ClaudeAPI: Sendable {
         let model: String, max_tokens: Int, stream: Bool, system: String, fallbacks: String, output_config: Output, messages: [ChatMessage]
     }
 
-    static func request(_ messages: [ChatMessage], key: String) throws -> URLRequest {
+    private static let writer = "You write short learning tips for an app that reads your reply as data. Reply with the JSON asked for and nothing else."
+
+    static func request(_ messages: [ChatMessage], key: String, system: String = system) throws -> URLRequest {
         var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!, timeoutInterval: 120)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -71,13 +73,19 @@ struct ClaudeAPI: Sendable {
         }
     }
 
-    static func answer(to messages: [ChatMessage], key: String) -> AsyncThrowingStream<String, Error> {
+    static func written(for prompt: String, key: String) async throws -> String {
+        try await stream([ChatMessage(role: .user, content: prompt)], key: key, system: writer).reduce("", +)
+    }
+
+    static func answer(to messages: [ChatMessage], key: String) -> AsyncThrowingStream<String, Error> { stream(messages, key: key, system: system) }
+
+    private static func stream(_ messages: [ChatMessage], key: String, system: String) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             let work = Task {
                 do {
                     let session = URLSession(configuration: .ephemeral)
                     defer { session.finishTasksAndInvalidate() }
-                    let (bytes, response) = try await session.bytes(for: request(messages, key: key))
+                    let (bytes, response) = try await session.bytes(for: request(messages, key: key, system: system))
                     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
                     guard status == 200 else {
                         var body = ""

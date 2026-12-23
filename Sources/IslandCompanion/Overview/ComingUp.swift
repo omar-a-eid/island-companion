@@ -16,18 +16,19 @@ struct ComingUp: View {
     private static let headerHeight: CGFloat = 20
 
     /// A connection still missing, offered where there is room for it.
-    private enum Setup: CaseIterable { case tasks, calendar, city }
+    private enum Setup: CaseIterable { case tasks, calendar, city, learn }
 
     var body: some View {
         let room = max(Int((height - Self.headerHeight) / (Self.rowHeight + Self.gap)), 1)
         let pins = stores.pins.visible(tasks: stores.agenda.tasks, notes: stores.notes.notes, at: now)
-        let activities = activities.filter { $0.source != .pin && !(showsTasksElsewhere && $0.source == .task) }
+        let activities = activities.filter { $0.source != .pin && !(showsTasksElsewhere && $0.source == .task) && !isPinned($0, in: pins) }
+        let tip = stores.appearance.hiddenPages.contains(.learn) ? nil : stores.learn.current
         // Pins lead, but never push what is urgent out of sight.
         let leading = pins.prefix(max(room - min(activities.count, 1), 1)), rest = pins.dropFirst(leading.count)
         let setup = missing.prefix(max(room - activities.count - pins.count, 0))
         VStack(spacing: Self.gap) {
             header.frame(height: Self.headerHeight - Self.gap)
-            if activities.isEmpty, setup.isEmpty, pins.isEmpty {
+            if activities.isEmpty, setup.isEmpty, pins.isEmpty, tip == nil {
                 EmptyMessage(text: "Nothing coming up. Enjoy the quiet.")
             } else {
                 ScrollView {
@@ -35,6 +36,7 @@ struct ComingUp: View {
                         ForEach(leading, content: pinRow)
                         ForEach(Array(activities.enumerated()), id: \.element.id) { index, activity in row(activity, isFirst: index == 0 && pins.isEmpty) }
                         ForEach(rest, content: pinRow)
+                        if let tip { frame(symbol: IslandTab.learn.symbol, title: tip.title, detail: stores.learn.name(of: tip.topic), isRaised: false, page: .learn) {} }
                         ForEach(Array(setup), id: \.self, content: setupRow)
                     }
                 }
@@ -78,6 +80,10 @@ struct ComingUp: View {
         .padding(.horizontal, 8).frame(height: Self.rowHeight).pane(radius: 11, isRaised: true)
     }
 
+    private func isPinned(_ activity: LiveActivity, in pins: [Pin]) -> Bool {
+        pins.contains { $0.item == activity.item && ($0.kind == .task && activity.source == .task || $0.kind == .event && activity.source == .event) }
+    }
+
     private func show(_ pin: Pin) {
         switch pin.kind {
         case .task: open(.tasks)
@@ -115,6 +121,7 @@ struct ComingUp: View {
             switch $0 {
             case .tasks: !showsTasksElsewhere && stores.agenda.tasksAccess != .granted && !stores.appearance.hiddenPages.contains(.tasks)
             case .calendar: stores.agenda.eventsAccess != .granted && !stores.appearance.hiddenPages.contains(.calendar)
+            case .learn: stores.learn.topics.isEmpty && !stores.appearance.hiddenPages.contains(.learn)
             case .city: stores.prayer.settings.place == nil && !stores.appearance.hiddenPages.contains(.prayer)
             }
         }
@@ -125,11 +132,13 @@ struct ComingUp: View {
         case .tasks: .tasks
         case .calendar: .calendar
         case .city: .prayer
+        case .learn: .learn
         }
         let title = switch setup {
         case .tasks: String(localized: "Connect your tasks")
         case .calendar: String(localized: "Connect your calendar")
         case .city: String(localized: "Choose a city for prayer times")
+        case .learn: String(localized: "Pick something to learn")
         }
         return frame(symbol: page.symbol, title: title, detail: nil, isRaised: false, page: page) {
             Image(systemName: "chevron.forward").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.secondaryText)

@@ -147,6 +147,7 @@ struct IslandView: View {
         case .nowPlaying: NowPlayingView(store: stores.player, volume: stores.volume)
         case .prayer: PrayerView(store: stores.prayer) { SettingsWindow.show(stores, page: .prayer) }
         case .tasbeeh: TasbeehView(store: stores.tasbeeh)
+        case .learn: LearnView(stores: stores, draft: model.binding(forDraftOf: tab)) { SettingsWindow.show(stores, page: .assistants) }
         case .cards: FlashcardsView(store: stores.cards, draft: model.binding(forDraftOf: tab))
         case .focus: FocusView(stores: stores, draft: model.binding(forDraftOf: tab), cardDraft: model.binding(forDraftOf: .cards))
         case .shelf: ShelfView(shelf: stores.shelf, clipboard: stores.clipboard, search: model.binding(forDraftOf: tab))
@@ -243,6 +244,7 @@ extension IslandTab {
         case .focus: "timer"
         case .shelf: "tray"
         case .claude: "sparkles"
+        case .learn: "lightbulb"
         case .cards: "rectangle.on.rectangle.angled"
         case .device: "cpu"
         case .appearance: "paintpalette"
@@ -262,6 +264,7 @@ extension IslandTab {
         case .focus: String(localized: "Focus and timers")
         case .shelf: String(localized: "Files and clipboard")
         case .claude: String(localized: "Claude")
+        case .learn: String(localized: "Learn")
         case .cards: String(localized: "Flashcards")
         case .device: String(localized: "This Mac")
         case .appearance: String(localized: "Appearance")

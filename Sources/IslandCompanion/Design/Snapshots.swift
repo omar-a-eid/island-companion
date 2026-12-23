@@ -97,14 +97,39 @@ enum Snapshots {
         stores.appearance.surface = .black
         save("overview-black", island.panel, backdrop, folder)
         stores.appearance.surface = .glass
-        for pin in [Pin(NoteItem(id: "1", title: "", modified: .now, isLocked: false)), Pin(stores.agenda.tasks[1]), Pin(text: "Gate code 4821")] { stores.pins.toggle(pin) }
+        for pin in [Pin(NoteItem(id: "1", title: "Ideas for the island", modified: .now, isLocked: false)), Pin(stores.agenda.tasks[1]), Pin(text: "Gate code 4821")] { stores.pins.toggle(pin) }
         for (name, size) in [("small", IslandGeometry.minimumSize), ("medium", IslandGeometry.defaultSize)] {
             model.size = size
+            island.panel.setFrame(model.geometry.frame(for: size, in: island.panel.screen?.frame ?? .zero), display: true)
             for tab in [IslandTab.overview, .tasks, .notes] {
                 model.open(tab)
                 save("pins-\(name)-\(tab)", island.panel, backdrop, folder)
             }
         }
+        for topic in Topic.Included.allCases { stores.learn.setOn(true, Topic(id: topic.rawValue)) }
+        for (name, size) in [("small", IslandGeometry.minimumSize), ("medium", IslandGeometry.defaultSize)] {
+            model.size = size
+            island.panel.setFrame(model.geometry.frame(for: size, in: island.panel.screen?.frame ?? .zero), display: true)
+            for tab in [IslandTab.learn, .overview] {
+                model.open(tab)
+                save("learn-\(name)-\(tab)", island.panel, backdrop, folder)
+            }
+        }
+        for _ in 0..<3 { if let tip = stores.learn.current { stores.learn.answer(tip, .right) } }
+        model.open(.learn)
+        save("learn-islam", island.panel, backdrop, folder)
+        model.size = IslandGeometry.minimumSize
+        island.panel.setFrame(model.geometry.frame(for: model.size, in: island.panel.screen?.frame ?? .zero), display: true)
+        save("learn-small-islam", island.panel, backdrop, folder)
+        while let tip = stores.learn.current { stores.learn.answer(tip, .right) }
+        save("learn-finished", island.panel, backdrop, folder)
+        for topic in Topic.Included.allCases { stores.learn.setOn(false, Topic(id: topic.rawValue)) }
+        _ = stores.learn.add(topicNamed: "Photography")
+        save("learn-empty", island.panel, backdrop, folder)
+        stores.learn.setOn(false, Topic(id: "Photography"))
+        _ = stores.learn.add(topicNamed: "Hadith")
+        save("learn-own", island.panel, backdrop, folder)
+        model.size = IslandGeometry.defaultSize
         model.isResizing = false
         stores.timers.begin(Countdown(.focus, minutes: 25, title: "Send the invoice", now: .now - 400))
         model.expand(to: .focus)
@@ -146,6 +171,11 @@ enum Snapshots {
         model.show(Greeter.notice(at: .now))
         RunLoop.main.run(until: .now + 0.4)
         save("notice-greeting", island.panel, backdrop, folder)
+        model.expand()
+        model.collapse()
+        if let tip = Tip.included().first { model.show(Notice(kind: .learn, level: .normal, title: tip.title, value: "", detail: Topic(id: tip.topic).name)) }
+        RunLoop.main.run(until: .now + 0.4)
+        save("notice-learn", island.panel, backdrop, folder)
         model.expand()
         model.collapse()
         model.show(Notice(kind: .heat, level: .critical, title: String(localized: "Your Mac is hot"), value: DeviceFormat.temperature(94), detail: String(localized: "\("Video Editor"): \(DeviceFormat.percent(0.99)) of a core")))

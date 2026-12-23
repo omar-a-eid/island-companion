@@ -56,7 +56,7 @@ final class IslandController {
         if watching {
             watcher.start()
             stores.player.start()
-            stores.live.extraNotice = { [stores] in stores.morningNotice(at: $0) }
+            stores.live.extraNotice = { [stores] in stores.morningNotice(at: $0) ?? stores.learn.notice(at: $0) }
             stores.live.start { [model] in model.show($0) }
             stores.clipboard.start()
             Bridge.updateLink()

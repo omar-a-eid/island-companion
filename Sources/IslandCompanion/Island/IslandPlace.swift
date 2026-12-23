@@ -7,9 +7,9 @@ enum IslandPlace: CaseIterable {
     var pages: [IslandTab] {
         switch self {
         case .now: [.overview, .nowPlaying]
-        case .plan: [.brief, .tasks, .calendar, .notes]
+        case .plan: [.brief, .tasks, .calendar, .notes, .focus]
         case .prayer: [.prayer, .tasbeeh]
-        case .tools: [.focus, .cards, .shelf, .claude, .device, .appearance]
+        case .tools: [.learn, .cards, .shelf, .claude, .device, .appearance]
         }
     }
 

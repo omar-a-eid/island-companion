@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Notice: Equatable, Sendable {
-    enum Kind: Hashable, Sendable, CaseIterable { case heat, processor, memory, battery, charging, prayer, task, event, timer, brief, claude, greeting }
+    enum Kind: Hashable, Sendable, CaseIterable { case heat, processor, memory, battery, charging, prayer, task, event, timer, brief, claude, greeting, learn }
 
     let kind: Kind
     let level: Level
@@ -30,6 +30,7 @@ struct Notice: Equatable, Sendable {
         case .brief: .brief
         case .claude: .claude
         case .greeting: .overview
+        case .learn: .learn
         case .heat, .processor, .memory, .battery, .charging: .device
         }
     }
@@ -48,6 +49,7 @@ struct Notice: Equatable, Sendable {
         case .brief: "sun.horizon"
         case .claude: "sparkles"
         case .greeting: customSymbol ?? "hand.wave.fill"
+        case .learn: "lightbulb"
         }
     }
 }

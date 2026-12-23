@@ -71,6 +71,12 @@ final class AskStore {
         return asking
     }
 
+    /// One request outside the conversation.
+    func write(_ prompt: String) async throws -> String {
+        guard let secret = try? key.read() else { throw AskFailure.badKey }
+        return try await ClaudeAPI.written(for: prompt, key: secret)
+    }
+
     func clear() {
         asking?.cancel()
         (messages, failure, isAsking) = ([], nil, false)

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct EverydaySettings: View {
     @Bindable var brief: BriefStore
+    @Bindable var learn: LearnStore
     @Bindable var weather: WeatherStore
     let hasPlace: Bool
 
@@ -16,6 +17,13 @@ struct EverydaySettings: View {
             Section("Your day") {
                 Toggle("Show it every morning", isOn: $brief.settings.isOn)
                 if brief.settings.isOn { DatePicker("At", selection: time, displayedComponents: .hourAndMinute) }
+            }
+            Section {
+                Toggle("Show something to learn once a day", isOn: $learn.reminds)
+            } header: {
+                Text("Learn")
+            } footer: {
+                note("Around midday, about the topics you chose on the Learn page.")
             }
             Section {
                 Toggle("Show the weather", isOn: $weather.isOn).disabled(!hasPlace)
