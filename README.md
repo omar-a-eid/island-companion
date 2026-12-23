@@ -50,21 +50,29 @@ It is developed on an Apple silicon Mac with a notch and a recent macOS. Without
 
 ![Pointing at the notch](docs/images/pointing.png)
 
+The names around the notch are its four places. Click the magnifying glass to find a page, task, event, note or card, or to add what you typed.
+
+**Now** opens first: what matters at this moment, most urgent at the top, beside the cards you choose in Settings.
+
 | Page | What it does |
 |---|---|
-| Overview | Several things at once. Choose and arrange the cards in Settings. |
+| **Now** | |
+| Now playing | Cover, progress, controls and volume |
+| **Plan** | |
 | Your day | Today's events, tasks, next prayer, cards to review and weather, with a morning reminder |
 | Tasks | Your Apple Reminders. Type "Call Ali tomorrow 3pm" to add one with a time. |
 | Calendar | Your next events, with a Join button for online meetings |
 | Notes | Your recent Apple Notes, and a quick way to add one |
-| Now playing | Cover, progress, controls and volume |
-| Prayer | The five daily prayers, with reminders |
+| **Prayer** | |
+| Times | The five daily prayers, with reminders |
 | Tasbeeh | A counter for after prayer or a single phrase |
-| Flashcards | Spaced repetition with FSRS. Type "question = answer", or import JSON or an Anki text export. |
-| Focus and timers | Focus sessions with breaks, and timers such as "10 tea" |
-| Files and clipboard | Drag files to the notch to keep them at hand or AirDrop them. Clipboard history keeps text only, and is off until you turn it on. |
+| **Tools** | |
+| Focus | Focus sessions with breaks, and timers such as "10 tea" |
+| Cards | Spaced repetition with FSRS. Type "question = answer", or import JSON or an Anki text export. |
+| Files | Drag files to the notch to keep them at hand or AirDrop them. Clipboard history keeps text only, and is off until you turn it on. |
 | Claude | Claude Code sessions that are working, waiting for you or finished, and short questions to Claude |
 | This Mac | Processor, memory, heat, storage, battery, network and Bluetooth devices, with warnings |
+| Look | Colour, glass or black, size, and which pages are listed |
 
 ![Flashcards](docs/images/flashcards.png)
 
@@ -72,7 +80,9 @@ It is developed on an Apple silicon Mac with a notch and a recent macOS. Without
 
 **Quick add:** set a shortcut in Settings to add a task, note, flashcard or timer from any app.
 
-Choose your city, what shows beside the notch, reminders and opening at login in **Settings**, from the menu bar icon. Colours are on the palette page.
+Choose your city, what shows beside the notch, reminders and opening at login in **Settings**, from the menu bar icon.
+
+**Resize it** by dragging a side, the bottom or a corner. Double-click an edge to reset it.
 
 ![Prayer times](docs/images/prayer.png)
 
