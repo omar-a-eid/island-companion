@@ -39,6 +39,13 @@ final class LiveCenter {
     var near: [LiveActivity] { schedule.near(at: now) }
     var all: [LiveActivity] { schedule.all(at: now) }
 
+    /// For the open island, which also shows what the user keeps away from the notch.
+    func comingUp(at now: Date) -> [LiveActivity] {
+        var schedule = schedule
+        schedule.preferences.hidden = []
+        return schedule.all(at: now)
+    }
+
     func selected(from activities: [LiveActivity]) -> LiveActivity? { activities.first { $0.source == chosen } ?? activities.first }
 
     var restSide: CGFloat {

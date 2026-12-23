@@ -23,7 +23,7 @@ struct BriefView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(now, format: .dateTime.weekday(.wide)).font(.system(size: 13, weight: .semibold)).foregroundStyle(accent)
             Text(now, format: .dateTime.day().month(.wide)).font(.system(size: 22, weight: .semibold, design: .rounded)).minimumScaleFactor(0.7)
-            if stores.prayer.settings.place != nil { Text(verbatim: Self.hijri.string(from: now)).font(.system(size: 11)).foregroundStyle(Theme.secondaryText) }
+            if stores.prayer.settings.place != nil { Text(verbatim: HijriDate.string(from: now)).font(.system(size: 11)).foregroundStyle(Theme.secondaryText) }
             Spacer(minLength: 6)
             if let weather = stores.weather.weather(at: stores.prayer.settings.place, now: now) { WeatherSummary(weather: weather) }
         }
@@ -59,13 +59,6 @@ struct BriefView: View {
         }
         .buttonStyle(PressableStyle())
     }
-
-    private static let hijri: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .islamicUmmAlQura)
-        formatter.setLocalizedDateFormatFromTemplate("d MMMM y")
-        return formatter
-    }()
 }
 
 struct WeatherSummary: View {

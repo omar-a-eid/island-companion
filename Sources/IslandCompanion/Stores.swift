@@ -17,6 +17,7 @@ struct Stores {
     let clipboard: ClipboardStore
     let weather: WeatherStore
     let brief: BriefStore
+    let greeter: Greeter
     let sessions = SessionStore()
     let connector: ConnectorStore
     let ask: AskStore
@@ -29,6 +30,7 @@ struct Stores {
         clipboard = ClipboardStore(defaults: defaults)
         weather = WeatherStore(defaults: defaults)
         brief = BriefStore(defaults: defaults)
+        greeter = Greeter(defaults: defaults)
         appearance = AppearanceStore(defaults: defaults)
         notes = NotesStore(defaults: defaults)
         tasbeeh = TasbeehStore(defaults: defaults)

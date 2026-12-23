@@ -78,10 +78,10 @@ import Testing
     @Test func quickAddStaysOpenUntilDismissed() {
         let model = IslandModel()
         model.delays = .none
-        model.capture()
-        #expect(model.isExpanded && model.isCapturing)
+        model.cover(with: .add)
+        #expect(model.isExpanded && model.cover == .add)
         model.collapse()
-        #expect(!model.isExpanded && !model.isCapturing)
+        #expect(!model.isExpanded && model.cover == nil)
     }
 }
 

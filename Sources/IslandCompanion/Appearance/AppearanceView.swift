@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AppearanceView: View {
     @Bindable var store: AppearanceStore
+    let resize: (CGSize) -> Void
     let openSettings: () -> Void
     @Environment(\.accent) private var accent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -10,7 +11,7 @@ struct AppearanceView: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 10) {
                 heading("Colour")
-                HStack(spacing: 10) {
+                HStack(spacing: 2) {
                     ForEach(AccentChoice.Preset.allCases, id: \.self) { swatch($0) }
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -18,31 +19,32 @@ struct AppearanceView: View {
                     HueSlider(hue: hue)
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .pane(radius: Theme.innerCorner)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     heading("Background")
-                    Segments(selection: $store.surface, title: \.title)
+                    Segments(selection: Binding($store.surface), title: \.title)
                     if reduceTransparency {
                         Text("Reduce Transparency is on in System Settings, so the background stays black.")
                             .font(.system(size: 10)).foregroundStyle(Theme.secondaryText)
                     }
+                    heading("Size").padding(.top, 4)
+                    Segments(selection: size, title: \.title)
                     heading("Pages").padding(.top, 4)
                     LazyVGrid(columns: Array(repeating: GridItem(spacing: 3), count: 7), spacing: 4) {
                         ForEach(IslandTab.main.filter { $0 != .overview }, id: \.self) { pageToggle($0) }
                     }
                     Button(action: openSettings) {
-                        Label("All settings", systemImage: "gearshape").font(.system(size: 11, weight: .medium))
-                            .frame(maxWidth: .infinity).frame(height: 26).pane(radius: 13, isRaised: true)
+                        Label("All settings", systemImage: "gearshape")
                     }
-                    .buttonStyle(PressableStyle()).padding(.top, 4)
+                    .buttonStyle(.action(.quiet, fillsWidth: true)).padding(.top, 4)
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .padding(12)
             }
             .scrollIndicators(.never)
-            .frame(width: 190)
+            .frame(width: 178)
             .frame(maxHeight: .infinity, alignment: .topLeading)
             .pane(radius: Theme.innerCorner)
         }
@@ -64,6 +66,10 @@ struct AppearanceView: View {
         .accessibilityAddTraits(isShown ? .isSelected : [])
     }
 
+    private var size: Binding<SizeChoice?> {
+        Binding { SizeChoice.allCases.first { $0.size == store.islandSize } } set: { if let size = $0?.size { resize(size) } }
+    }
+
     private var hue: Binding<Double?> {
         Binding {
             if case .custom(let hue) = store.accent { hue } else { nil }
@@ -80,8 +86,9 @@ struct AppearanceView: View {
         return Button { store.accent = choice } label: {
             Circle().fill(choice.color.gradient)
                 .overlay { Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.8), .clear], startPoint: .top, endPoint: .bottom), lineWidth: 1) }
-                .frame(width: 28, height: 28)
-                .padding(4)
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 28)
+                .padding(3)
                 .overlay { Circle().strokeBorder(.white.opacity(isSelected ? 0.9 : 0), lineWidth: 2) }
         }
         .buttonStyle(PressableStyle(pressedScale: 0.9))
@@ -92,7 +99,7 @@ struct AppearanceView: View {
 }
 
 private struct Segments<Choice: CaseIterable & Hashable>: View where Choice.AllCases: RandomAccessCollection {
-    @Binding var selection: Choice
+    @Binding var selection: Choice?
     let title: (Choice) -> LocalizedStringKey
 
     var body: some View {
@@ -155,6 +162,26 @@ private extension AccentChoice.Preset {
         case .coral: "Coral"
         case .sand: "Sand"
         case .pearl: "Pearl"
+        }
+    }
+}
+
+private enum SizeChoice: CaseIterable {
+    case small, medium, large
+
+    var size: CGSize {
+        switch self {
+        case .small: IslandGeometry.minimumSize
+        case .medium: IslandGeometry.defaultSize
+        case .large: IslandGeometry.largeSize
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
         }
     }
 }

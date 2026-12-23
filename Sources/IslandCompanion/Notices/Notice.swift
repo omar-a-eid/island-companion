@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Notice: Equatable, Sendable {
-    enum Kind: Hashable, Sendable { case heat, processor, memory, battery, charging, prayer, task, event, timer, brief, claude }
+    enum Kind: Hashable, Sendable, CaseIterable { case heat, processor, memory, battery, charging, prayer, task, event, timer, brief, claude, greeting }
 
     let kind: Kind
     let level: Level
@@ -16,7 +16,10 @@ struct Notice: Equatable, Sendable {
 
     /// Two tasks due together are two notices; two heat warnings are one.
     var id: String { tab == .device ? "\(kind)" : "\(kind)-\(title)-\(detail ?? "")-\(value)" }
-    var time: Duration { tab == .device ? .seconds(6) : .seconds(15) }
+    var time: Duration {
+        if kind == .greeting { return .seconds(5) }
+        return tab == .device ? .seconds(6) : .seconds(15)
+    }
 
     var tab: IslandTab {
         switch kind {
@@ -26,6 +29,7 @@ struct Notice: Equatable, Sendable {
         case .timer: .focus
         case .brief: .brief
         case .claude: .claude
+        case .greeting: .overview
         case .heat, .processor, .memory, .battery, .charging: .device
         }
     }
@@ -43,6 +47,7 @@ struct Notice: Equatable, Sendable {
         case .timer: customSymbol ?? "timer"
         case .brief: "sun.horizon"
         case .claude: "sparkles"
+        case .greeting: customSymbol ?? "hand.wave.fill"
         }
     }
 }

@@ -36,6 +36,7 @@ final class IslandController {
             self.fitWindowOnceSettled()
         }
         model.hasKeyboard = { [weak panel] in panel?.isKeyWindow == true }
+        model.takeKeyboard = { [weak panel] in panel?.makeKey() }
         model.didCollapse = { [weak self] in self?.shrinkWindow() }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -69,11 +70,16 @@ final class IslandController {
         }
         place(expanded: false)
         panel.orderFrontRegardless()
+        if watching { welcome() }
+    }
+
+    /// The first time the island introduces itself; after that it only greets.
+    private func welcome() {
+        if stores.greeter.isFirstTime() { model.cover(with: .welcome) } else { model.show(Greeter.notice(at: .now)) }
     }
 
     func quickAdd() {
-        model.capture()
-        panel.makeKey()
+        model.cover(with: .add)
     }
 
     private func handle(_ event: NSEvent) -> Bool {
@@ -139,8 +145,8 @@ final class IslandController {
             stores.appearance.islandSize = model.size
             model.isResizing = false
             place(expanded: model.isExpanded)
-        case .reset:
-            stores.appearance.islandSize = IslandGeometry.defaultSize
+        case .set(let size):
+            stores.appearance.islandSize = size
             place(expanded: model.isExpanded)
         }
     }

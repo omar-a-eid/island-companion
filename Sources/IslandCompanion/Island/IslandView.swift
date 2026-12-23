@@ -11,11 +11,14 @@ struct IslandView: View {
     @Environment(\.colorSchemeContrast) private var contrast
 
     private static let topEdge: CGFloat = 1.5
+    private static let flare: CGFloat = 7
+    /// Names, lists and pages all start on this line, one gutter in from the visible side.
+    static let sideInset = Theme.gutter + flare
 
     private var size: CGSize { model.isExpanded ? model.size : model.geometry.closedSize(side: model.closedSide) }
     private var isResting: Bool { !model.isExpanded && model.closedSide == 0 }
     private var shape: IslandShape {
-        model.isExpanded ? IslandShape(flare: 7, corner: Theme.outerCorner) : IslandShape(flare: isResting ? 0 : 6, corner: 10)
+        model.isExpanded ? IslandShape(flare: Self.flare, corner: Theme.outerCorner) : IslandShape(flare: isResting ? 0 : 6, corner: 10)
     }
     private var morph: Animation {
         reduceMotion ? .easeOut(duration: 0.15) : !isResting ? Theme.open : Theme.close
@@ -108,32 +111,40 @@ struct IslandView: View {
     private var expanded: some View {
         VStack(spacing: 0) {
             topBar.frame(height: model.geometry.notchSize.height)
-            Pager(model: model, width: model.size.width) { tab in
-                page(tab)
-                    .padding(EdgeInsets(top: 8, leading: Theme.gutter + 7, bottom: Theme.gutter, trailing: Theme.gutter + 7))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .environment(\.layoutDirection, Self.layoutDirection)
+            HStack(spacing: 0) {
+                if !model.list.isEmpty { pageList }
+                Pager(model: model, width: model.pageWidth) { tab in
+                    page(tab)
+                        .padding(EdgeInsets(top: 8, leading: tab.place.hasList ? 12 : Self.sideInset, bottom: Theme.gutter, trailing: Self.sideInset))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .environment(\.layoutDirection, Self.layoutDirection)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(mouseDrag)
-            .overlay { arrows }
-            .opacity(model.isCapturing ? 0 : 1)
-            .allowsHitTesting(!model.isCapturing)
-            .accessibilityHidden(model.isCapturing)
+            .opacity(model.cover == nil ? 1 : 0)
+            .allowsHitTesting(model.cover == nil)
+            .accessibilityHidden(model.cover != nil)
             .overlay {
-                if model.isCapturing {
-                    QuickAddView(stores: stores, text: $model.captured, close: model.collapse)
-                        .padding(EdgeInsets(top: 8, leading: Theme.gutter + 7, bottom: Theme.gutter, trailing: Theme.gutter + 7))
+                Group {
+                    switch model.cover {
+                    case .welcome: WelcomeView { model.open(.overview) }
+                    case .add: QuickAddView(stores: stores, text: $model.captured, close: model.collapse)
+                    case .search: SearchView(stores: stores, model: model)
+                    case nil: EmptyView()
+                    }
                 }
+                .padding(EdgeInsets(top: 8, leading: Self.sideInset, bottom: Theme.gutter, trailing: Self.sideInset))
             }
         }
-        .overlay { ResizeHandles(size: model.size, resize: resize) }
+        .overlay { ResizeHandles(size: model.size, isPointedAt: isHovering, resize: resize) }
     }
 
     @ViewBuilder private func page(_ tab: IslandTab) -> some View {
         switch tab {
-        case .overview: OverviewView(stores: stores, open: model.open)
+        case .overview: NowView(stores: stores, open: model.open)
         case .brief: BriefView(stores: stores, open: model.open)
         case .tasks: TasksView(agenda: stores.agenda, draft: model.binding(forDraftOf: tab))
         case .calendar: CalendarView(agenda: stores.agenda)
@@ -149,7 +160,7 @@ struct IslandView: View {
                 SettingsWindow.show(stores, page: .assistants)
             }
         case .device: DeviceView(store: stores.device)
-        case .appearance: AppearanceView(store: stores.appearance) { SettingsWindow.show(stores) }
+        case .appearance: AppearanceView(store: stores.appearance, resize: { resize(.set($0)) }) { SettingsWindow.show(stores) }
         }
     }
 
@@ -159,71 +170,74 @@ struct IslandView: View {
             .onEnded { model.endDrag(velocity: $0.velocity.width) }
     }
 
-    private var arrows: some View {
-        HStack {
-            arrow(-1, "chevron.backward", "Previous page")
-            Spacer()
-            arrow(1, "chevron.forward", "Next page")
-        }
-        .padding(.horizontal, 2)
-        .opacity(isHovering ? 1 : 0)
-        .animation(.easeOut(duration: 0.15), value: isHovering)
-    }
-
-    @ViewBuilder private func arrow(_ offset: Int, _ symbol: String, _ title: LocalizedStringKey) -> some View {
-        if model.canMove(by: offset) {
-            Button { model.move(by: offset) } label: {
-                Image(systemName: symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.secondaryText).frame(width: 20, height: 56)
-            }
-            .buttonStyle(PressableStyle(pressedScale: 0.85))
-            .help(title)
-            .accessibilityLabel(title)
-        }
-    }
-
-    private var shownTabs: [IslandTab] { model.pages.filter { $0 != .appearance } }
-
-    /// Pages fill the side before the notch, then continue after it.
+    /// Two names on each side of the notch, then search.
     private var topBar: some View {
-        let tabs = shownTabs
-        let ear = (model.size.width - model.geometry.notchSize.width) / 2 - 30
-        let first = (tabs.count + 2) / 2
-        let width = min(ear / CGFloat(max(first, tabs.count - first + 1)), 34)
+        let places = IslandPlace.allCases.filter { place in model.pages.contains { $0.place == place } }
         return HStack(spacing: 0) {
-            HStack(spacing: 0) { ForEach(tabs.prefix(first), id: \.self) { tabButton($0, width: width) } }
+            HStack(spacing: 2) { ForEach(places.prefix(2), id: \.self, content: placeButton) }
                 .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: model.geometry.notchSize.width)
-            HStack(spacing: 0) {
-                ForEach(tabs.dropFirst(first), id: \.self) { tabButton($0, width: width) }
-                tabButton(.appearance, width: width)
+            HStack(spacing: 2) {
+                ForEach(places.dropFirst(2), id: \.self, content: placeButton)
+                IconButton(title: "Search or add", symbol: "magnifyingglass", isSelected: model.cover == .search) {
+                    model.cover == .search ? model.open(model.tab) : model.cover(with: .search)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 24)
-        .animation(reduceMotion ? nil : .spring(duration: 0.32, bounce: 0), value: model.tab)
+        .padding(.horizontal, Self.sideInset)
+        .animation(selectionMotion, value: model.tab.place)
     }
 
-    private func tabButton(_ tab: IslandTab, width: CGFloat) -> some View {
+    private func placeButton(_ place: IslandPlace) -> some View {
+        let isSelected = model.cover == nil && model.tab.place == place
+        return Button { model.cover == nil || model.tab.place != place ? model.open(place) : model.open(model.tab) } label: {
+            Text(verbatim: place.title)
+                .font(.system(size: 12.5, weight: .semibold))
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(isSelected ? .white : Theme.secondaryText)
+                .padding(.horizontal, 11).frame(height: 24)
+                .background { if isSelected { selection.matchedGeometryEffect(id: "place", in: tabs) } }
+        }
+        .buttonStyle(PressableStyle(pressedScale: 0.94))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var pageList: some View {
+        ScrollView {
+            VStack(spacing: 0) { ForEach(model.list, id: \.self, content: pageButton) }
+        }
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize)
+        .padding(.top, 8).padding(.bottom, 6).padding(.leading, Self.sideInset)
+        .frame(width: IslandModel.listWidth)
+        .animation(selectionMotion, value: model.tab)
+    }
+
+    private func pageButton(_ tab: IslandTab) -> some View {
         let isSelected = model.tab == tab
         return Button { model.open(tab) } label: {
-            Image(systemName: tab.symbol)
-                .symbolVariant(isSelected ? .fill : .none)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(isSelected ? stores.appearance.accent.color : Theme.secondaryText)
-                .frame(width: width, height: 25)
-                .background {
-                    if isSelected {
-                        Capsule().fill(.white.opacity(0.13))
-                            .overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom), lineWidth: 0.75) }
-                            .matchedGeometryEffect(id: "selection", in: tabs)
-                    }
-                }
+            HStack(spacing: 6) {
+                Image(systemName: tab.symbol).symbolVariant(isSelected ? .fill : .none).font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(isSelected ? stores.appearance.accent.color : Theme.secondaryText).frame(width: 15)
+                Text(verbatim: tab.shortTitle).font(.system(size: 11.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.75)
+                    .foregroundStyle(isSelected ? .white : Theme.secondaryText)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 6).frame(height: 24)
+            .background { if isSelected { selection.matchedGeometryEffect(id: "page", in: tabs) } }
         }
-        .buttonStyle(PressableStyle(pressedScale: 0.9))
-        .help(tab.title)
+        .buttonStyle(PressableStyle(pressedScale: 0.96))
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
+
+    private var selection: some View {
+        Capsule().fill(.white.opacity(0.13))
+            .overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom), lineWidth: 0.75) }
+    }
+
+    private var selectionMotion: Animation? { reduceMotion ? nil : .spring(duration: 0.32, bounce: 0) }
 }
 
 extension IslandTab {
@@ -246,22 +260,22 @@ extension IslandTab {
         }
     }
 
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
-        case .prayer: "Prayer times"
-        case .tasbeeh: "Tasbeeh"
-        case .focus: "Focus and timers"
-        case .shelf: "Files and clipboard"
-        case .claude: "Claude"
-        case .cards: "Flashcards"
-        case .device: "This Mac"
-        case .appearance: "Appearance"
-        case .overview: "Overview"
-        case .brief: "Your day"
-        case .tasks: "Tasks"
-        case .calendar: "Calendar"
-        case .notes: "Notes"
-        case .nowPlaying: "Now playing"
+        case .prayer: String(localized: "Prayer times")
+        case .tasbeeh: String(localized: "Tasbeeh")
+        case .focus: String(localized: "Focus and timers")
+        case .shelf: String(localized: "Files and clipboard")
+        case .claude: String(localized: "Claude")
+        case .cards: String(localized: "Flashcards")
+        case .device: String(localized: "This Mac")
+        case .appearance: String(localized: "Appearance")
+        case .overview: String(localized: "Now")
+        case .brief: String(localized: "Your day")
+        case .tasks: String(localized: "Tasks")
+        case .calendar: String(localized: "Calendar")
+        case .notes: String(localized: "Notes")
+        case .nowPlaying: String(localized: "Now playing")
         }
     }
 }

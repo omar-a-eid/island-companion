@@ -6,7 +6,7 @@ struct OverviewSettings: View {
     var body: some View {
         let hidden = OverviewCard.allCases.filter { !appearance.overviewCards.contains($0) }
         VStack(alignment: .leading, spacing: 8) {
-            Text("Drag to arrange. The first cards that fit are shown, so a larger island shows more.").font(.callout).foregroundStyle(.secondary)
+            Text("These cards stay beside what is coming up. The first that fit are shown, so a larger island shows more. Drag to arrange.").font(.callout).foregroundStyle(.secondary)
             List {
                 Section("Shown") {
                     ForEach(appearance.overviewCards, id: \.self) { card in row(card, "minus.circle.fill", "Hide") { appearance.overviewCards.removeAll { $0 == card } } }
@@ -26,7 +26,7 @@ struct OverviewSettings: View {
         HStack {
             Button(action: perform) { Image(systemName: symbol).foregroundStyle(symbol.hasPrefix("minus") ? .red : .green) }
                 .buttonStyle(.plain).help(action).accessibilityLabel(action)
-            Label(card == .weather ? "Weather" : card.tab.title, systemImage: card == .weather ? "cloud.sun" : card.tab.symbol)
+            Label(card == .weather ? String(localized: "Weather") : card.tab.title, systemImage: card == .weather ? "cloud.sun" : card.tab.symbol)
         }
     }
 }

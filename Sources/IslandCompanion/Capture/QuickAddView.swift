@@ -27,7 +27,7 @@ struct QuickAddView: View {
                 if hasFailed {
                     FailureNote(text: failure)
                 } else {
-                    Text(verbatim: preview).foregroundStyle(Theme.secondaryText)
+                    Text(verbatim: entry.text.isEmpty ? String(localized: "Start with “note” or “timer 10”, or type “question = answer”.") : entry.preview).foregroundStyle(Theme.secondaryText)
                 }
             }
             .font(.system(size: 12)).lineLimit(1)
@@ -49,18 +49,6 @@ struct QuickAddView: View {
         }
         .buttonStyle(PressableStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var preview: String {
-        guard !entry.text.isEmpty else { return String(localized: "Start with “note” or “timer 10”, or type “question = answer”.") }
-        switch entry.kind {
-        case .task:
-            let draft = TaskDraft(entry.text, now: .now)
-            return [draft.title, draft.due.map { DayTime.label($0, isAllDay: draft.isAllDay) }].compactMap(\.self).joined(separator: " · ")
-        case .note: return entry.text
-        case .card: return Flashcard(typed: entry.text).map { "\($0.front) → \($0.back)" } ?? String(localized: "Add a card: question = answer")
-        case .timer: return Countdown.timer(typed: entry.text, now: .now).map { "\($0.name) · \($0.end.clock(in: .current))" } ?? String(localized: "Minutes and a name: 12 tea")
-        }
     }
 
     private var failure: LocalizedStringKey {
@@ -85,6 +73,20 @@ struct QuickAddView: View {
     }
 }
 
+extension QuickEntry {
+    /// How the text was understood, before it is added.
+    @MainActor var preview: String {
+        switch kind {
+        case .task:
+            let draft = TaskDraft(text, now: .now)
+            return [draft.title, draft.due.map { DayTime.label($0, isAllDay: draft.isAllDay) }].compactMap(\.self).joined(separator: " · ")
+        case .note: return text
+        case .card: return Flashcard(typed: text).map { "\($0.front) → \($0.back)" } ?? String(localized: "Add a card: question = answer")
+        case .timer: return Countdown.timer(typed: text, now: .now).map { "\($0.name) · \($0.end.clock(in: .current))" } ?? String(localized: "Minutes and a name: 12 tea")
+        }
+    }
+}
+
 extension Stores {
     func add(_ entry: QuickEntry) async -> Bool {
         switch entry.kind {
@@ -99,7 +101,7 @@ extension Stores {
     }
 }
 
-private extension QuickEntry.Kind {
+extension QuickEntry.Kind {
     var title: LocalizedStringKey {
         switch self {
         case .task: "Task"

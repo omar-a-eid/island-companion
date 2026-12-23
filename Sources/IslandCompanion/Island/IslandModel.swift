@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 
 enum IslandTab: String, Codable, CaseIterable {
-    case overview, brief, tasks, calendar, notes, nowPlaying, prayer, tasbeeh, cards, focus, shelf, claude, device, appearance
+    case overview, nowPlaying, brief, tasks, calendar, notes, prayer, tasbeeh, focus, cards, shelf, claude, device, appearance
 
     static let main = allCases.filter { $0 != .appearance }
 }
@@ -10,6 +10,8 @@ enum IslandTab: String, Codable, CaseIterable {
 @MainActor @Observable
 final class IslandModel {
     struct Neighbour: Equatable { let tab: IslandTab; let side: Int }
+    /// What covers the page until it is answered or the island closes.
+    enum Cover { case welcome, add, search }
 
     struct Delays {
         var peek = Duration.milliseconds(80)
@@ -25,7 +27,8 @@ final class IslandModel {
     private(set) var isExpanded = false
     var geometry = IslandGeometry(notchSize: nil)
     var size = IslandGeometry.defaultSize
-    private(set) var tab = IslandTab.overview
+    private(set) var tab = IslandTab.overview { didSet { lastPages[tab.place] = tab } }
+    @ObservationIgnored private var lastPages: [IslandPlace: IslandTab] = [:]
     private(set) var notice: Notice?
     var pages = IslandTab.allCases
     /// Pointed at: wider, with more to read, but not open yet.
@@ -33,6 +36,10 @@ final class IslandModel {
     /// What the user lets the island take beside the notch while nobody points at it.
     private(set) var restSide: CGFloat = 0
     var closedSide: CGFloat { isPeeking || notice != nil ? IslandGeometry.peekSide : restSide }
+    /// The list of a place's pages, beside the page.
+    static let listWidth: CGFloat = 116
+    var list: [IslandTab] { tab.place.hasList ? pages.filter { $0.place == tab.place } : [] }
+    var pageWidth: CGFloat { size.width - (list.isEmpty ? 0 : Self.listWidth) }
     @ObservationIgnored var willGrow: (() -> Void)?
 
     /// How far the current page has moved, in screen points, and the page showing beside it.
@@ -43,8 +50,7 @@ final class IslandModel {
     @ObservationIgnored private var slide = 0
 
     var isResizing = false { didSet { if !isResizing, !isHovering { scheduleClose() } } }
-    /// Quick add covers the page until something is added or the island closes.
-    private(set) var isCapturing = false
+    private(set) var cover: Cover?
     var captured = ""
     private var drafts: [IslandTab: String] = [:]
     var draft: String {
@@ -57,6 +63,7 @@ final class IslandModel {
 
     @ObservationIgnored var willExpand: (() -> Void)?
     @ObservationIgnored var didCollapse: (() -> Void)?
+    @ObservationIgnored var takeKeyboard: (() -> Void)?
     /// Whether typing reaches the island. A draft left from earlier must not hold it open.
     @ObservationIgnored var hasKeyboard: () -> Bool = { true }
     @ObservationIgnored private var isHovering = false
@@ -94,32 +101,46 @@ final class IslandModel {
         isExpanded ? collapse() : expand()
     }
 
-    func capture() {
-        isCapturing = true
-        expand()
+    func cover(with cover: Cover) {
+        if cover == .search { captured = "" }
+        self.cover = cover
+        pending?.cancel()
+        setExpanded(true)
+        if cover != .welcome { takeKeyboard?() }
     }
 
+    /// Opens the page something is about, even one the user keeps out of the lists.
     func expand(to page: IslandTab) {
-        if pages.contains(page) { tab = page }
-        expand()
+        pending?.cancel()
+        tab = page
+        setExpanded(true)
     }
 
+    /// Opens at Now, or at the notice being shown. Unfinished text brings its page back.
     func expand() {
         pending?.cancel()
+        if !isExpanded, draft.isEmpty { tab = .overview }
         setExpanded(true)
     }
 
     func collapse() {
         pending?.cancel()
-        isCapturing = false
+        cover = nil
         setPeeking(false)
         setExpanded(false)
     }
 
     // MARK: Moving between pages
 
+    /// A place opens where it was left; its name clicked again leads to its first page.
+    func open(_ place: IslandPlace) {
+        let own = pages.filter { $0.place == place }
+        let last = tab.place == place ? nil : lastPages[place].flatMap { own.contains($0) ? $0 : nil }
+        if let target = last ?? own.first { open(target) }
+    }
+
     func open(_ target: IslandTab) {
-        isCapturing = false
+        cover = nil
         guard target != tab else { return }
         let order = pages
         let isForward = (order.firstIndex(of: target) ?? 0) > (order.firstIndex(of: tab) ?? 0)
@@ -136,15 +157,15 @@ final class IslandModel {
         let side = distance > 0 ? -1 : 1
         if let target = page(at: offset(forSide: side)) {
             neighbour = Neighbour(tab: target, side: side)
-            travel = min(max(distance, -size.width), size.width)
+            travel = min(max(distance, -pageWidth), pageWidth)
         } else {
             neighbour = nil
-            travel = Swipe.rubberBand(distance, width: size.width)
+            travel = Swipe.rubberBand(distance, width: pageWidth)
         }
     }
 
     func endDrag(velocity: CGFloat) {
-        let step = Swipe.step(travel: travel, velocity: velocity, width: size.width)
+        let step = Swipe.step(travel: travel, velocity: velocity, width: pageWidth)
         if step != 0, let target = page(at: offset(forSide: -step)) {
             change(to: target, side: -step)
         } else {
@@ -163,8 +184,8 @@ final class IslandModel {
     // The new page takes over at the exact spot it was showing, then both slide the rest of the way.
     private func change(to target: IslandTab, side: Int) {
         neighbour = Neighbour(tab: tab, side: -side)
-        travel += CGFloat(side) * size.width
         tab = target
+        travel += CGFloat(side) * pageWidth
         settle()
     }
 
@@ -184,7 +205,7 @@ final class IslandModel {
     private func scheduleClose() {
         schedule(after: isExpanded ? delays.close : delays.unpeek) { model in
             guard model.isExpanded else { return model.setPeeking(false) }
-            guard !model.isHovering, !model.isResizing, !model.isCapturing, model.draft.isEmpty || !model.hasKeyboard() else { return }
+            guard !model.isHovering, !model.isResizing, model.cover == nil, model.draft.isEmpty || !model.hasKeyboard() else { return }
             model.collapse()
         }
     }
@@ -202,7 +223,7 @@ final class IslandModel {
         guard isExpanded != expanded else { return }
         if expanded {
             // Reaching for a notice opens the page it is about.
-            if let page = notice?.tab, pages.contains(page) { tab = page }
+            if let page = notice?.tab { tab = page }
             willExpand?()
             isPeeking = false
         }

@@ -18,7 +18,9 @@ enum Snapshots {
         let model = island.model
         island.start(watching: false)
         let backdrop = backdrop(below: island.panel)
-        model.expand()
+        model.cover(with: .welcome)
+        save("welcome", island.panel, backdrop, folder)
+        model.open(.overview)
         save("overview-empty", island.panel, backdrop, folder)
         stores.agenda.loadSample(
             tasks: [
@@ -69,6 +71,12 @@ enum Snapshots {
         model.captured = "Call Ali tomorrow 3pm"
         island.quickAdd()
         save("quick-add", island.panel, backdrop, folder)
+        model.captured = ""
+        model.open(.notes)
+        model.cover(with: .search)
+        save("search-empty", island.panel, backdrop, folder)
+        model.captured = "invoice"
+        save("search", island.panel, backdrop, folder)
         model.open(.tasks)
         model.drag(to: 260)
         save("mid-swipe", island.panel, backdrop, folder)
@@ -118,6 +126,11 @@ enum Snapshots {
         RunLoop.main.run(until: .now + 0.4)
         print("notice window:", island.panel.frame)
         save("notice-prayer", island.panel, backdrop, folder)
+        model.expand()
+        model.collapse()
+        model.show(Greeter.notice(at: .now))
+        RunLoop.main.run(until: .now + 0.4)
+        save("notice-greeting", island.panel, backdrop, folder)
         model.expand()
         model.collapse()
         model.show(Notice(kind: .heat, level: .critical, title: String(localized: "Your Mac is hot"), value: DeviceFormat.temperature(94), detail: String(localized: "\("Video Editor"): \(DeviceFormat.percent(0.99)) of a core")))

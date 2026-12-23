@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct OverviewView: View {
+struct NowView: View {
     let stores: Stores
     let open: (IslandTab) -> Void
     @Environment(\.accent) private var accent
@@ -13,20 +13,26 @@ struct OverviewView: View {
     }
 
     private func cards(now: Date, in size: CGSize) -> some View {
-        let columns = OverviewLayout.columns(stores.appearance.overviewCards.filter { isUseful($0, now: now) }, in: size)
+        let activities = stores.live.comingUp(at: now), listWidth = min(size.width * 0.5, 330)
+        let room = CGSize(width: size.width - listWidth - OverviewLayout.gap, height: size.height)
+        let columns = OverviewLayout.columns(stores.appearance.overviewCards.filter { isUseful($0, beside: activities, now: now) }, in: room)
+        let showsTasks = columns.joined().contains(.tasks)
         return HStack(spacing: OverviewLayout.gap) {
+            ComingUp(stores: stores, activities: activities, now: now, height: size.height, showsTasksElsewhere: showsTasks, open: open)
+                .frame(width: columns.isEmpty ? nil : listWidth)
             ForEach(columns, id: \.self) { column in
                 VStack(spacing: OverviewLayout.gap) { ForEach(column, id: \.self) { card($0, now: now, height: size.height) } }
-                    .frame(width: column == [.tasbeeh] ? Self.tasbeehWidth : nil)
+                    .frame(width: column == [.tasbeeh] && columns.count > 1 ? Self.tasbeehWidth : nil)
             }
         }
     }
 
     private static let tasbeehWidth: CGFloat = 132
 
-    /// Cards with nothing to say leave their place to the next one.
-    private func isUseful(_ card: OverviewCard, now: Date) -> Bool {
-        switch card {
+    /// Cards with nothing to say, or whose news is already in the list, leave their place to the next one.
+    private func isUseful(_ card: OverviewCard, beside activities: [LiveActivity], now: Date) -> Bool {
+        if card != .tasks, activities.contains(where: { $0.source.tab == card.tab }) { return false }
+        return switch card {
         case .nowPlaying: stores.player.current != nil
         case .focus: stores.timers.current != nil
         case .weather: stores.weather.weather(at: stores.prayer.settings.place, now: now) != nil
@@ -52,7 +58,7 @@ struct OverviewView: View {
                 if let countdown = stores.timers.current { CountdownText(countdown: countdown).font(.system(size: 22, weight: .semibold, design: .rounded)) }
             }
         case .weather:
-            Card(tab: card.tab, title: "Weather", symbol: "cloud.sun", open: open) {
+            Card(tab: card.tab, title: String(localized: "Weather"), symbol: "cloud.sun", open: open) {
                 if let weather = stores.weather.weather(at: stores.prayer.settings.place, now: now) { WeatherSummary(weather: weather) }
             }
         case .device:
@@ -218,7 +224,6 @@ private struct ConnectLink: View {
     let settingsPane: String
     let connect: () async -> Void
     @Environment(\.openURL) private var openURL
-    @Environment(\.accent) private var accent
 
     var body: some View {
         Button(access == .denied ? "Open System Settings" : "Connect") {
@@ -228,16 +233,14 @@ private struct ConnectLink: View {
                 Task { await connect() }
             }
         }
-        .buttonStyle(PressableStyle())
-        .font(.system(size: 12, weight: .semibold))
-        .foregroundStyle(accent)
+        .buttonStyle(.action(.quiet, isCompact: true))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 private struct Card<Content: View>: View {
     let tab: IslandTab
-    var title: LocalizedStringKey?
+    var title: String?
     var symbol: String?
     var detail: Int?
     let open: (IslandTab) -> Void
