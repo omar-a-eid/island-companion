@@ -38,8 +38,13 @@ struct ClosedView: View {
             if isPeeking { TwoLines(title: player.current?.title ?? "", detail: player.current?.artist) } else if center.preferences.rest == .buttons { soundBars }
         } else {
             Image(systemName: activity.symbol).font(.system(size: isPeeking ? 15 : 13, weight: .semibold)).foregroundStyle(accent)
-            if isPeeking { TwoLines(title: activity.title, detail: activity.session?.status ?? activity.date?.clock(in: activity.timeZone)) }
+            if isPeeking { TwoLines(title: activity.title, detail: detail(activity)) }
         }
+    }
+
+    private func detail(_ activity: LiveActivity) -> String? {
+        if activity.pinCount > 1 { return String(localized: "and \(activity.pinCount - 1) more") }
+        return activity.session?.status ?? activity.date?.clock(in: activity.timeZone)
     }
 
     private var today: some View {
@@ -62,6 +67,8 @@ struct ClosedView: View {
             Image(systemName: session.symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(session.state == .waiting ? .orange : .white.opacity(0.85))
                 .symbolEffect(.variableColor.iterative, isActive: session.state == .working && isPeeking && !reduceMotion)
                 .accessibilityLabel(Text(verbatim: session.status))
+        } else if activity.source == .pin {
+            Text(activity.pinCount, format: .number).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.85))
         } else if let date = activity.date {
             Text(verbatim: isPeeking ? TimeLabel.relative(date, now: center.now) : TimeLabel.minutes(date, now: center.now))
                 .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(.white.opacity(0.85))

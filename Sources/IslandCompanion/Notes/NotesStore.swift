@@ -55,7 +55,9 @@ final class NotesStore {
         return true
     }
 
-    func show(_ note: NoteItem) async { _ = await attempt { try await app.show(note.id) } }
+    func show(_ note: NoteItem) async { await show(id: note.id) }
+
+    func show(id: String) async { _ = await attempt { try await app.show(id) } }
 
     private func attempt(_ work: () async throws -> Void) async -> Bool {
         do {

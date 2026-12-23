@@ -24,16 +24,18 @@ final class LiveCenter {
     @ObservationIgnored private let prayer: PrayerStore
     @ObservationIgnored private let timers: TimerStore
     @ObservationIgnored private let sessions: SessionStore
+    @ObservationIgnored private let pins: PinStore
+    @ObservationIgnored private let notes: NotesStore
 
-    init(defaults: UserDefaults, player: PlayerStore, agenda: AgendaStore, prayer: PrayerStore, timers: TimerStore, sessions: SessionStore) {
-        (self.defaults, self.player, self.agenda, self.prayer, self.timers, self.sessions) = (defaults, player, agenda, prayer, timers, sessions)
+    init(defaults: UserDefaults, player: PlayerStore, agenda: AgendaStore, prayer: PrayerStore, timers: TimerStore, sessions: SessionStore, pins: PinStore, notes: NotesStore) {
+        (self.defaults, self.player, self.agenda, self.prayer, self.timers, self.sessions, self.pins, self.notes) = (defaults, player, agenda, prayer, timers, sessions, pins, notes)
         preferences = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(LivePreferences.self, from: $0) } ?? LivePreferences()
     }
 
     private var schedule: LiveSchedule {
         LiveSchedule(
             preferences: preferences, countdown: timers.current, session: sessions.foremost(at: .now), isMusicOn: player.isLive, hasMusic: player.current != nil, prayers: prayer.moments(around: now),
-            tasks: agenda.tasks, events: agenda.events)
+            tasks: agenda.tasks, events: agenda.events, pins: pins.visible(tasks: agenda.tasks, notes: notes.notes, at: now))
     }
 
     var near: [LiveActivity] { schedule.near(at: now) }

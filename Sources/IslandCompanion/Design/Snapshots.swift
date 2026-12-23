@@ -96,8 +96,16 @@ enum Snapshots {
         model.open(.overview)
         stores.appearance.surface = .black
         save("overview-black", island.panel, backdrop, folder)
-        model.isResizing = false
         stores.appearance.surface = .glass
+        for pin in [Pin(NoteItem(id: "1", title: "", modified: .now, isLocked: false)), Pin(stores.agenda.tasks[1]), Pin(text: "Gate code 4821")] { stores.pins.toggle(pin) }
+        for (name, size) in [("small", IslandGeometry.minimumSize), ("medium", IslandGeometry.defaultSize)] {
+            model.size = size
+            for tab in [IslandTab.overview, .tasks, .notes] {
+                model.open(tab)
+                save("pins-\(name)-\(tab)", island.panel, backdrop, folder)
+            }
+        }
+        model.isResizing = false
         stores.timers.begin(Countdown(.focus, minutes: 25, title: "Send the invoice", now: .now - 400))
         model.expand(to: .focus)
         save("focus-running", island.panel, backdrop, folder)

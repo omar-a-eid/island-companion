@@ -27,7 +27,7 @@ struct QuickAddView: View {
                 if hasFailed {
                     FailureNote(text: failure)
                 } else {
-                    Text(verbatim: entry.text.isEmpty ? String(localized: "Start with “note” or “timer 10”, or type “question = answer”.") : entry.preview).foregroundStyle(Theme.secondaryText)
+                    Text(verbatim: entry.text.isEmpty ? String(localized: "Start with “note”, “pin” or “timer 10”, or type “question = answer”.") : entry.preview).foregroundStyle(Theme.secondaryText)
                 }
             }
             .font(.system(size: 12)).lineLimit(1)
@@ -57,6 +57,7 @@ struct QuickAddView: View {
         case .note: stores.notes.access == .granted ? "Notes could not save that" : "Connect Notes on the Notes page first"
         case .card: "That card is already here, or has no answer"
         case .timer: "Start with the minutes, such as 12 tea"
+        case .pin: "Type something to pin"
         }
     }
 
@@ -80,7 +81,7 @@ extension QuickEntry {
         case .task:
             let draft = TaskDraft(text, now: .now)
             return [draft.title, draft.due.map { DayTime.label($0, isAllDay: draft.isAllDay) }].compactMap(\.self).joined(separator: " · ")
-        case .note: return text
+        case .note, .pin: return text
         case .card: return Flashcard(typed: text).map { "\($0.front) → \($0.back)" } ?? String(localized: "Add a card: question = answer")
         case .timer: return Countdown.timer(typed: text, now: .now).map { "\($0.name) · \($0.end.clock(in: .current))" } ?? String(localized: "Minutes and a name: 12 tea")
         }
@@ -97,6 +98,10 @@ extension Stores {
             guard let countdown = Countdown.timer(typed: entry.text, now: .now) else { return false }
             timers.begin(countdown)
             return true
+        case .pin:
+            guard !entry.text.isEmpty else { return false }
+            pins.toggle(Pin(text: entry.text))
+            return true
         }
     }
 }
@@ -108,6 +113,7 @@ extension QuickEntry.Kind {
         case .note: "Note"
         case .card: "Card"
         case .timer: "Timer"
+        case .pin: "Pin"
         }
     }
 
@@ -117,6 +123,7 @@ extension QuickEntry.Kind {
         case .note: "note.text"
         case .card: "rectangle.on.rectangle.angled"
         case .timer: "timer"
+        case .pin: "pin"
         }
     }
 }

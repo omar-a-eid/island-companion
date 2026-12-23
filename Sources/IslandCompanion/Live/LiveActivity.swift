@@ -2,7 +2,7 @@ import Foundation
 
 /// Something the closed island can show beside the notch.
 enum LiveSource: String, Codable, CaseIterable {
-    case music, prayer, task, event, timer, claude
+    case music, prayer, task, event, timer, claude, pin
 
     var tab: IslandTab {
         switch self {
@@ -12,6 +12,7 @@ enum LiveSource: String, Codable, CaseIterable {
         case .event: .calendar
         case .timer: .focus
         case .claude: .claude
+        case .pin: .overview
         }
     }
 }
@@ -36,6 +37,7 @@ struct LiveActivity: Equatable, Identifiable {
     var joinURL: URL?
     var countdown: Countdown?
     var session: ClaudeSession?
+    var pinCount = 0
 
     var id: LiveSource { source }
 }
@@ -60,12 +62,13 @@ struct LiveSchedule {
     var prayers: [PrayerMoment] = []
     var tasks: [TaskItem] = []
     var events: [EventItem] = []
+    var pins: [Pin] = []
 
-    /// Happening now or within half an hour.
+    /// Happening now or within half an hour, then what the user pinned.
     func near(at now: Date) -> [LiveActivity] {
         shown([
             timer, session?.state == .waiting ? claude : nil, isMusicOn ? LiveActivity(source: .music) : nil, session?.state == .waiting ? nil : claude,
-            prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead),
+            prayer(at: now, within: Self.lead), task(at: now, within: Self.lead), event(at: now, within: Self.lead), pinned,
         ])
     }
 
@@ -78,6 +81,10 @@ struct LiveSchedule {
 
     private var timer: LiveActivity? {
         countdown.map { LiveActivity(source: .timer, title: $0.name, symbol: $0.symbol, countdown: $0) }
+    }
+
+    private var pinned: LiveActivity? {
+        pins.first.map { LiveActivity(source: .pin, title: $0.title, symbol: "pin.fill", pinCount: pins.count) }
     }
 
     private var claude: LiveActivity? {

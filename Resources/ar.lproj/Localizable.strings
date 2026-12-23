@@ -213,7 +213,6 @@
 "Show" = "إظهار";
 "Use the standard cards" = "استخدام البطاقات الأساسية";
 "Call Ali tomorrow 3pm" = "اتصل بعلي غدا 3 م";
-"Start with “note” or “timer 10”, or type “question = answer”." = "ابدأ بكلمة \"ملاحظة\" أو \"مؤقت ١٠\"، أو اكتب \"السؤال = الجواب\".";
 "Connect Reminders on the Tasks page first" = "اربط التذكيرات من صفحة المهام أولًا";
 "Notes could not save that" = "تعذّر الحفظ في الملاحظات";
 "Connect Notes on the Notes page first" = "اربط الملاحظات من صفحة الملاحظات أولًا";
@@ -313,3 +312,10 @@
 "Medium" = "متوسط";
 "Large" = "كبير";
 "Drag to resize · double-click to reset" = "اسحب لتغيير الحجم · انقر مرتين لإعادته";
+"Pin" = "تثبيت";
+"Pinned" = "المثبّتات";
+"Unpin" = "إلغاء التثبيت";
+"Pin to the island" = "ثبّت على الجزيرة";
+"and %lld more" = "و%lld غيرها";
+"Type something to pin" = "اكتب ما تريد تثبيته";
+"Start with “note”, “pin” or “timer 10”, or type “question = answer”." = "ابدأ بـ«ملاحظة» أو «ثبت» أو «مؤقت 10»، أو اكتب «السؤال = الجواب».";

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CalendarView: View {
     let agenda: AgendaStore
+    let pins: PinStore
 
     var body: some View {
         if agenda.eventsAccess == .granted {
@@ -11,7 +12,7 @@ struct CalendarView: View {
                     EmptyMessage(text: "Nothing in the next 7 days")
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 2) { ForEach(events) { EventRow(event: $0, now: timeline.date) } }
+                        LazyVStack(spacing: 2) { ForEach(events) { EventRow(event: $0, now: timeline.date, pins: pins) } }
                     }
                     .scrollIndicators(.never)
                 }
@@ -38,6 +39,7 @@ struct JoinButton: View {
 private struct EventRow: View {
     let event: EventItem
     let now: Date
+    let pins: PinStore
     @Environment(\.accent) private var accent
 
     var body: some View {
@@ -48,6 +50,7 @@ private struct EventRow: View {
             Text(DayTime.label(event.start, isAllDay: event.isAllDay)).font(.system(size: 11, weight: .medium)).monospacedDigit()
                 .foregroundStyle(Theme.secondaryText)
             if let url = event.joinURL { JoinButton(url: url) }
+            PinButton(pin: Pin(event), pins: pins)
         }
         .padding(.horizontal, 8)
         .frame(height: 34)

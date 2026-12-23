@@ -213,7 +213,6 @@
 "Show" = "Show";
 "Use the standard cards" = "Use the standard cards";
 "Call Ali tomorrow 3pm" = "Call Ali tomorrow 3pm";
-"Start with “note” or “timer 10”, or type “question = answer”." = "Start with “note” or “timer 10”, or type “question = answer”.";
 "Connect Reminders on the Tasks page first" = "Connect Reminders on the Tasks page first";
 "Notes could not save that" = "Notes could not save that";
 "Connect Notes on the Notes page first" = "Connect Notes on the Notes page first";
@@ -313,3 +312,10 @@
 "Medium" = "Medium";
 "Large" = "Large";
 "Drag to resize · double-click to reset" = "Drag to resize · double-click to reset";
+"Pin" = "Pin";
+"Pinned" = "Pinned";
+"Unpin" = "Unpin";
+"Pin to the island" = "Pin to the island";
+"and %lld more" = "and %lld more";
+"Type something to pin" = "Type something to pin";
+"Start with “note”, “pin” or “timer 10”, or type “question = answer”." = "Start with “note”, “pin” or “timer 10”, or type “question = answer”.";

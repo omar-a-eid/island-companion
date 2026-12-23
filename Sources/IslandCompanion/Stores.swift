@@ -9,6 +9,7 @@ struct Stores {
     let volume = VolumeStore()
     let prayer: PrayerStore
     let live: LiveCenter
+    let pins: PinStore
     let notes: NotesStore
     let tasbeeh: TasbeehStore
     let cards: FlashcardStore
@@ -36,7 +37,8 @@ struct Stores {
         tasbeeh = TasbeehStore(defaults: defaults)
         prayer = PrayerStore(defaults: defaults)
         timers = TimerStore(defaults: defaults)
-        live = LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: prayer, timers: timers, sessions: sessions)
+        pins = PinStore(defaults: defaults)
+        live = LiveCenter(defaults: defaults, player: player, agenda: agenda, prayer: prayer, timers: timers, sessions: sessions, pins: pins, notes: notes)
     }
 
     func morningNotice(at now: Date) -> Notice? {

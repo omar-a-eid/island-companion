@@ -20,13 +20,27 @@ struct ComingUp: View {
 
     var body: some View {
         let room = max(Int((height - Self.headerHeight) / (Self.rowHeight + Self.gap)), 1)
-        let activities = activities.filter { !showsTasksElsewhere || $0.source != .task }
-        let setup = missing.prefix(max(room - activities.count, 0))
+        let pins = stores.pins.visible(tasks: stores.agenda.tasks, notes: stores.notes.notes, at: now)
+        let activities = activities.filter { $0.source != .pin && !(showsTasksElsewhere && $0.source == .task) }
+        // Pins lead, but never push what is urgent out of sight.
+        let leading = pins.prefix(max(room - min(activities.count, 1), 1)), rest = pins.dropFirst(leading.count)
+        let setup = missing.prefix(max(room - activities.count - pins.count, 0))
         VStack(spacing: Self.gap) {
             header.frame(height: Self.headerHeight - Self.gap)
-            ForEach(Array(activities.prefix(room).enumerated()), id: \.element.id) { index, activity in row(activity, isFirst: index == 0) }
-            ForEach(Array(setup), id: \.self, content: setupRow)
-            if activities.isEmpty, setup.isEmpty { EmptyMessage(text: "Nothing coming up. Enjoy the quiet.") }
+            if activities.isEmpty, setup.isEmpty, pins.isEmpty {
+                EmptyMessage(text: "Nothing coming up. Enjoy the quiet.")
+            } else {
+                ScrollView {
+                    VStack(spacing: Self.gap) {
+                        ForEach(leading, content: pinRow)
+                        ForEach(Array(activities.enumerated()), id: \.element.id) { index, activity in row(activity, isFirst: index == 0 && pins.isEmpty) }
+                        ForEach(rest, content: pinRow)
+                        ForEach(Array(setup), id: \.self, content: setupRow)
+                    }
+                }
+                .scrollIndicators(.never)
+                .scrollBounceBehavior(.basedOnSize)
+            }
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
@@ -47,6 +61,31 @@ struct ComingUp: View {
     private func row(_ activity: LiveActivity, isFirst: Bool) -> some View {
         frame(symbol: activity.source == .music ? nil : activity.symbol, title: title(activity), detail: detail(activity), isRaised: isFirst, page: activity.source.tab) {
             action(activity)
+        }
+    }
+
+    private func pinRow(_ pin: Pin) -> some View {
+        let task = pin.kind == .task ? stores.agenda.tasks.first { $0.id == pin.item } : nil
+        let event = pin.kind == .event ? stores.agenda.events.first { $0.id == pin.item } : nil
+        let detail = task?.due.map { DayTime.label($0, isAllDay: task?.isAllDay == true) } ?? event.map { DayTime.label($0.start, isAllDay: $0.isAllDay) }
+        return HStack(spacing: 8) {
+            if let task { TaskCheck(task: task, agenda: stores.agenda).frame(width: 24) } else { symbol(pin.kind.symbol) }
+            Button { show(pin) } label: { words(pin.title, detail) }.buttonStyle(PressableStyle())
+                .help(pin.kind == .text ? "Copy" : pin.kind == .note ? "Open in Notes" : "")
+            if let url = event?.joinURL { JoinButton(url: url).fixedSize() }
+            PinButton(pin: pin, pins: stores.pins)
+        }
+        .padding(.horizontal, 8).frame(height: Self.rowHeight).pane(radius: 11, isRaised: true)
+    }
+
+    private func show(_ pin: Pin) {
+        switch pin.kind {
+        case .task: open(.tasks)
+        case .event: open(.calendar)
+        case .note: Task { await stores.notes.show(id: pin.item) }
+        case .text:
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(pin.title, forType: .string)
         }
     }
 
@@ -102,16 +141,11 @@ struct ComingUp: View {
             Button { open(page) } label: {
                 HStack(spacing: 8) {
                     if let symbol {
-                        Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(accent).frame(width: 24)
+                        self.symbol(symbol)
                     } else {
                         Artwork(store: stores.player, side: 24)
                     }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: title).font(.system(size: 12.5, weight: .semibold))
-                        if let detail, !detail.isEmpty { Text(verbatim: detail).font(.system(size: 10.5, weight: .medium)).monospacedDigit().foregroundStyle(Theme.secondaryText) }
-                    }
-                    .lineLimit(1)
-                    Spacer(minLength: 0)
+                    words(title, detail)
                 }
                 .frame(maxHeight: .infinity)
             }
@@ -119,5 +153,29 @@ struct ComingUp: View {
             action()
         }
         .padding(.horizontal, 8).frame(height: Self.rowHeight).pane(radius: 11, isRaised: isRaised)
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 13, weight: .semibold)).foregroundStyle(accent).frame(width: 24)
+    }
+
+    private func words(_ title: String, _ detail: String?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title).font(.system(size: 12.5, weight: .semibold))
+            if let detail, !detail.isEmpty { Text(verbatim: detail).font(.system(size: 10.5, weight: .medium)).monospacedDigit().foregroundStyle(Theme.secondaryText) }
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+private extension Pin.Kind {
+    var symbol: String {
+        switch self {
+        case .task: IslandTab.tasks.symbol
+        case .event: IslandTab.calendar.symbol
+        case .note: IslandTab.notes.symbol
+        case .text: "quote.opening"
+        }
     }
 }

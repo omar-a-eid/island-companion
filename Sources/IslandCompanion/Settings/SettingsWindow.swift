@@ -66,6 +66,7 @@ private struct LiveSettings: View {
                 Toggle("Calendar events", isOn: shows(.event))
                 Toggle("Timers", isOn: shows(.timer))
                 Toggle("Claude Code", isOn: shows(.claude))
+                Toggle("Pinned", isOn: shows(.pin))
             }
             Section {
                 Picker("The rest of the time", selection: $live.preferences.rest) {

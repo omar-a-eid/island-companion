@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TasksView: View {
     let agenda: AgendaStore
+    let pins: PinStore
     @Binding var draft: String
 
     var body: some View {
@@ -24,7 +25,7 @@ struct TasksView: View {
             EmptyMessage(text: "Nothing to do")
         } else {
             ScrollView {
-                LazyVStack(spacing: 2) { ForEach(tasks) { TaskRow(task: $0, now: now, agenda: agenda) } }
+                LazyVStack(spacing: 2) { ForEach(tasks) { TaskRow(task: $0, now: now, agenda: agenda, pins: pins) } }
             }
             .scrollIndicators(.never)
         }
@@ -57,6 +58,7 @@ private struct TaskRow: View {
     let task: TaskItem
     let now: Date
     let agenda: AgendaStore
+    let pins: PinStore
     @State private var isHovering = false
     @State private var isConfirming = false
 
@@ -83,6 +85,7 @@ private struct TaskRow: View {
             }
             .opacity(isHovering ? 1 : 0)
             .frame(width: isHovering ? nil : 0)
+            if !task.isDone { PinButton(pin: Pin(task), pins: pins) }
         }
         .padding(.horizontal, 8)
         .frame(height: 30)

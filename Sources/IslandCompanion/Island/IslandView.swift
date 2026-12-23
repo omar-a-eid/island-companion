@@ -141,9 +141,9 @@ struct IslandView: View {
         switch tab {
         case .overview: NowView(stores: stores, open: model.open)
         case .brief: BriefView(stores: stores, open: model.open)
-        case .tasks: TasksView(agenda: stores.agenda, draft: model.binding(forDraftOf: tab))
-        case .calendar: CalendarView(agenda: stores.agenda)
-        case .notes: NotesView(store: stores.notes, draft: model.binding(forDraftOf: tab))
+        case .tasks: TasksView(agenda: stores.agenda, pins: stores.pins, draft: model.binding(forDraftOf: tab))
+        case .calendar: CalendarView(agenda: stores.agenda, pins: stores.pins)
+        case .notes: NotesView(store: stores.notes, pins: stores.pins, draft: model.binding(forDraftOf: tab))
         case .nowPlaying: NowPlayingView(store: stores.player, volume: stores.volume)
         case .prayer: PrayerView(store: stores.prayer) { SettingsWindow.show(stores, page: .prayer) }
         case .tasbeeh: TasbeehView(store: stores.tasbeeh)
