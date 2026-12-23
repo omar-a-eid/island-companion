@@ -168,6 +168,13 @@ enum Snapshots {
         save("notice-prayer", island.panel, backdrop, folder)
         model.expand()
         model.collapse()
+        model.isScreenFull = { true }
+        model.show(Notice(kind: .prayer, level: .normal, title: Prayer.maghrib.name, value: Date.now.clock(in: .current), detail: String(localized: "It's time to pray"), customSymbol: Prayer.maghrib.symbol))
+        RunLoop.main.run(until: .now + 0.6)
+        save("notice-full-screen", island.panel, backdrop, folder)
+        model.expand()
+        model.collapse()
+        model.isScreenFull = { false }
         model.show(Greeter.notice(at: .now))
         RunLoop.main.run(until: .now + 0.4)
         save("notice-greeting", island.panel, backdrop, folder)

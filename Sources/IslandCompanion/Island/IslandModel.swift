@@ -29,13 +29,18 @@ final class IslandModel {
     var size = IslandGeometry.defaultSize
     private(set) var tab = IslandTab.overview { didSet { lastPages[tab.place] = tab } }
     @ObservationIgnored private var lastPages: [IslandPlace: IslandTab] = [:]
-    private(set) var notice: Notice?
+    private(set) var notice: Notice? { didSet { if notice == nil { dropsNotice = false } } }
+    /// Over a full-screen app the band beside the notch is black and out of sight, so a notice drops below the notch.
+    private(set) var dropsNotice = false
+    @ObservationIgnored var isScreenFull: () -> Bool = { false }
     var pages = IslandTab.allCases
     /// Pointed at: wider, with more to read, but not open yet.
     private(set) var isPeeking = false
     /// What the user lets the island take beside the notch while nobody points at it.
     private(set) var restSide: CGFloat = 0
     var closedSide: CGFloat { isPeeking || notice != nil ? IslandGeometry.peekSide : restSide }
+    var closedDrop: CGFloat { dropsNotice ? IslandGeometry.noticeDrop : 0 }
+    var closedSize: CGSize { geometry.closedSize(side: closedSide, drop: closedDrop) }
     /// The list of a place's pages, beside the page.
     static let listWidth: CGFloat = 116
     func list(of place: IslandPlace) -> [IslandTab] { place.hasList ? pages.filter { $0.place == place } : [] }
@@ -270,6 +275,7 @@ final class IslandModel {
             waitingNotices.removeAll { $0.notice.id == new.id }
             return waitingNotices.append((new, now))
         }
+        dropsNotice = isScreenFull()
         willGrow?()
         notice = new
         noticeEnd = Task { [weak self] in

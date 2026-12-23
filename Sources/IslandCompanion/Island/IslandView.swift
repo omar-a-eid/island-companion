@@ -15,10 +15,11 @@ struct IslandView: View {
     /// Names, lists and pages all start on this line, one gutter in from the visible side.
     static let sideInset = Theme.gutter + flare
 
-    private var size: CGSize { model.isExpanded ? model.size : model.geometry.closedSize(side: model.closedSide) }
+    private var size: CGSize { model.isExpanded ? model.size : model.closedSize }
     private var isResting: Bool { !model.isExpanded && model.closedSide == 0 }
     private var shape: IslandShape {
-        model.isExpanded ? IslandShape(flare: Self.flare, corner: Theme.outerCorner) : IslandShape(flare: isResting ? 0 : 6, corner: 10)
+        if model.isExpanded { return IslandShape(flare: Self.flare, corner: Theme.outerCorner) }
+        return IslandShape(flare: isResting ? 0 : 6, corner: model.dropsNotice ? Theme.innerCorner : 10)
     }
     private var morph: Animation {
         reduceMotion ? .easeOut(duration: 0.15) : !isResting ? Theme.open : Theme.close
@@ -35,7 +36,7 @@ struct IslandView: View {
                     .frame(width: model.size.width, height: model.size.height)
                     .transition(contentTransition)
             } else if let notice = model.notice {
-                NoticeView(notice: notice, notchWidth: model.geometry.notchSize.width) { model.expand() }
+                NoticeView(notice: notice, notchSize: model.geometry.notchSize, dropsBelow: model.dropsNotice) { model.expand() }
                     .frame(width: size.width, height: size.height)
                     .transition(contentTransition)
             } else if !isResting {
@@ -69,6 +70,7 @@ struct IslandView: View {
         .animation(morph, value: model.isExpanded)
         .animation(morph, value: model.notice)
         .animation(morph, value: model.closedSide)
+        .animation(morph, value: model.closedDrop)
         .onChange(of: stores.live.near.map(\.source), initial: true) { old, new in stores.live.arrived(new, since: old) }
         .onChange(of: stores.live.restSide, initial: true) { _, side in
             // This runs during layout, and the window can only be resized after it.

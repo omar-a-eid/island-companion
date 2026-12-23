@@ -32,10 +32,11 @@ final class IslandController {
         }
         model.willGrow = { [weak self] in
             guard let self else { return }
-            self.growWindow(to: self.model.geometry.closedSize(side: IslandGeometry.peekSide))
+            self.growWindow(to: self.model.geometry.closedSize(side: IslandGeometry.peekSide, drop: self.model.closedDrop))
             self.fitWindowOnceSettled()
         }
         model.hasKeyboard = { [weak panel] in panel?.isKeyWindow == true }
+        model.isScreenFull = { [weak self] in self?.screen.map(FullScreenApp.covers) ?? false }
         model.takeKeyboard = { [weak panel] in panel?.makeKey() }
         model.didCollapse = { [weak self] in self?.shrinkWindow() }
         NotificationCenter.default.addObserver(
@@ -130,7 +131,7 @@ final class IslandController {
         guard let screen else { return }
         model.geometry = IslandGeometry(notchSize: screen.notchSize)
         if !model.isResizing { model.size = IslandGeometry.clamped(stores.appearance.islandSize, in: screen.frame) }
-        panel.setFrame(model.geometry.frame(for: expanded ? room ?? model.size : nil, side: model.closedSide, in: screen.frame), display: true)
+        panel.setFrame(model.geometry.frame(for: expanded ? room ?? model.size : nil, side: model.closedSide, drop: model.closedDrop, in: screen.frame), display: true)
     }
 
     // The window takes its largest size once, so it stays still under the pointer while the island follows it.

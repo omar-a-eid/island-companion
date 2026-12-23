@@ -113,6 +113,22 @@ import Testing
         #expect(wide.width > notch.width && wide.height == notch.height)
     }
 
+    @Test func overAFullScreenAppANoticeDropsBelowTheNotchUntilItEnds() {
+        let model = IslandModel(), notch = CGSize(width: 185, height: 33.5)
+        model.geometry = IslandGeometry(notchSize: notch)
+        let notice = Notice(kind: .prayer, level: .normal, title: "Asr", value: "3:00")
+        model.show(notice)
+        #expect(model.closedSize.height == notch.height)
+        model.expand()
+        model.collapse()
+        model.isScreenFull = { true }
+        model.show(notice)
+        #expect(model.closedSize.height == notch.height + IslandGeometry.noticeDrop)
+        model.expand()
+        model.collapse()
+        #expect(model.closedSize.height == notch.height)
+    }
+
     /// A window left at its open size would sit invisibly over the apps below.
     @Test(.enabled(if: !NSScreen.screens.isEmpty)) func theClosedWindowIsOnlyAsBigAsWhatItShows() async throws {
         _ = NSApplication.shared
@@ -123,6 +139,8 @@ import Testing
         defer { island.panel.close() }
         island.settleTime = .zero
         island.start(watching: false)
+        var isScreenFull = false
+        island.model.isScreenFull = { isScreenFull }
         let rest = island.panel.frame
         func settled(_ change: () -> Void) async -> CGRect {
             change()
@@ -134,6 +152,10 @@ import Testing
         let open = await settled { island.model.expand() }
         #expect(open.width > notice.width && open.height > rest.height)
         #expect(await settled { island.model.collapse() } == rest)
+        isScreenFull = true
+        let dropped = await settled { island.model.show(Notice(kind: .heat, level: .critical, title: "Hot", value: "94")) }
+        #expect(dropped.width == notice.width && dropped.height == rest.height + IslandGeometry.noticeDrop)
+        #expect(await settled { island.model.expand(); island.model.collapse() } == rest)
     }
 
     @Test func pointingWidensAndTheTopEdgeOpens() async {

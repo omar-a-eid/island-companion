@@ -48,6 +48,8 @@ It is developed on an Apple silicon Mac with a notch and a recent macOS. Without
 2. **Point at it** and it widens with details and buttons. Swipe, or turn the mouse wheel, to switch.
 3. **Click it**, or hold the pointer at the top of the screen, to open it fully.
 
+When a reminder comes due it widens for a moment; over an app in full screen it drops below the notch instead.
+
 ![Pointing at the notch](docs/images/pointing.png)
 
 The names around the notch are its four places. Click the magnifying glass to find a page, task, event, note or card, or to add what you typed.
