@@ -57,16 +57,13 @@ final class IslandController {
             watcher.start()
             stores.player.start()
             stores.live.extraNotice = { [stores] in stores.morningNotice(at: $0) ?? stores.learn.notice(at: $0) }
-            stores.live.start { [model] in model.show($0) }
+            stores.live.start { [weak self] in self?.remind($0) }
             stores.clipboard.start()
             Bridge.updateLink()
             stores.sessions.show = { [model, stores] in if !stores.live.preferences.mutedReminders.contains(.claude) { model.show($0) } }
             stores.openConnector()
             KeyboardShortcuts.onKeyDown(for: .quickAdd) { [weak self] in self?.quickAdd() }
-            stores.timers.start { [model] in
-                NSSound(named: "Glass")?.play()
-                model.show($0)
-            }
+            stores.timers.start { [weak self] in self?.remind($0) }
         }
         place(expanded: false)
         panel.orderFrontRegardless()
@@ -76,6 +73,11 @@ final class IslandController {
     /// The first time the island introduces itself; after that it only greets.
     private func welcome() {
         if stores.greeter.isFirstTime() { model.cover(with: .welcome) } else { model.show(Greeter.notice(at: .now)) }
+    }
+
+    private func remind(_ notice: Notice) {
+        notice.sound.flatMap { NSSound(named: NSSound.Name($0)) }?.play()
+        model.show(notice)
     }
 
     func quickAdd() {

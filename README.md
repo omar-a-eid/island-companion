@@ -65,7 +65,7 @@ The names around the notch are its four places. Click the magnifying glass to fi
 | Notes | Your recent Apple Notes, and a quick way to add one |
 | Focus | Focus sessions with breaks, and timers such as "10 tea" |
 | **Prayer** | |
-| Times | The five daily prayers, with reminders |
+| Times | The five daily prayers, with a reminder and an optional sound |
 | Tasbeeh | A counter for after prayer or a single phrase |
 | **Tools** | |
 | Learn | One short tip at a time on the topics you choose: programming, marketing, productivity, Islam or your own. Your answers (too easy, just right, too hard, more of this) set the level and how often a topic returns. Nothing Islamic is written by AI: the included verses are published texts, and you can add your own with their source. |

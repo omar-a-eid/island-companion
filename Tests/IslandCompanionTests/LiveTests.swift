@@ -53,6 +53,19 @@ import Testing
         #expect(schedule.notices(after: noon - 60, through: noon).map(\.kind) == [.prayer])
     }
 
+    @Test func aPrayerTimeIsHeardOnlyOnceTheSoundIsTurnedOn() {
+        var schedule = LiveSchedule(prayers: [PrayerMoment(prayer: .asr, date: noon)], tasks: [task(0)])
+        #expect(schedule.notices(after: noon - 60, through: noon).map(\.sound) == [nil, nil])
+        schedule.preferences.playsPrayerSound = true
+        #expect(schedule.notices(after: noon - 60, through: noon).map(\.sound) == [LiveSchedule.prayerSound, nil])
+    }
+
+    @Test func settingsSavedBeforeANewOptionKeepTheirChoices() throws {
+        let saved = Data(#"{"hidden":["pin"],"rest":"buttons","mutedReminders":["task"],"showsDeviceWarnings":false}"#.utf8)
+        let preferences = try JSONDecoder().decode(LivePreferences.self, from: saved)
+        #expect(preferences == LivePreferences(rest: .buttons, hidden: [.pin], mutedReminders: [.task], showsDeviceWarnings: false, playsPrayerSound: false))
+    }
+
     @Test func swipingGoesAroundAndNewThingsComeForward() throws {
         let defaults = try #require(UserDefaults(suiteName: "live-tests"))
         defer { defaults.removePersistentDomain(forName: "live-tests") }

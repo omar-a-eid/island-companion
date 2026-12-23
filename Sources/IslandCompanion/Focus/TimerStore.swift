@@ -77,6 +77,6 @@ extension Countdown {
         case .focus: (String(localized: "Focus finished"), String(localized: "Take a break"))
         case .rest: (String(localized: "Break finished"), String(localized: "Ready to go on?"))
         }
-        return Notice(kind: .timer, level: .normal, title: title, value: end.clock(in: .current), detail: detail, customSymbol: symbol)
+        return Notice(kind: .timer, level: .normal, title: title, value: end.clock(in: .current), detail: detail, customSymbol: symbol, sound: "Glass")
     }
 }

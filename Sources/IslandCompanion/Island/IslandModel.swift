@@ -282,7 +282,7 @@ final class IslandModel {
 
     @discardableResult
     func showWaiting(at now: Date) -> Bool {
-        waitingNotices.removeAll { now.timeIntervalSince($0.since) > Notice.waitingLimit }
+        waitingNotices.removeAll { now.timeIntervalSince($0.since) > $0.notice.waitingLimit }
         guard !waitingNotices.isEmpty else { return false }
         show(waitingNotices.removeFirst().notice, at: now)
         return true

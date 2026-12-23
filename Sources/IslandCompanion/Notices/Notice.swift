@@ -10,9 +10,11 @@ struct Notice: Equatable, Sendable {
     var detail: String?
 
     var customSymbol: String?
+    /// A system sound's name, played when the reminder comes due even if the island is open.
+    var sound: String?
 
-    /// A notice that waited longer than this is no longer news.
-    static let waitingLimit: TimeInterval = 10 * 60
+    /// A notice that waited longer than this is no longer news; a prayer time stays news while it is current.
+    var waitingLimit: TimeInterval { kind == .prayer ? LiveSchedule.prayerStays : 10 * 60 }
 
     /// Two tasks due together are two notices; two heat warnings are one.
     var id: String { tab == .device ? "\(kind)" : "\(kind)-\(title)-\(detail ?? "")-\(value)" }

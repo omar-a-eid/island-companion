@@ -90,6 +90,20 @@ import Testing
         #expect(!model.showWaiting(at: start + 3600))
     }
 
+    @Test func aPrayerTimeWaitsBehindAnOpenIslandWhileItIsStillCurrent() {
+        let prayer = Notice(kind: .prayer, level: .normal, title: "Asr", value: "3:00")
+        let task = Notice(kind: .task, level: .normal, title: "Task due", value: "3:00")
+        func shown(queuedMinutesAgo minutes: Double, _ notices: [Notice]) -> Notice? {
+            let model = IslandModel()
+            model.expand()
+            notices.forEach { model.show($0, at: .now - minutes * 60) }
+            model.collapse()
+            return model.notice
+        }
+        #expect(shown(queuedMinutesAgo: 12, [task, prayer]) == prayer)
+        #expect(shown(queuedMinutesAgo: 16, [prayer]) == nil)
+    }
+
     @Test func theIslandIsExactlyTheNotchUntilPointedAt() {
         let model = IslandModel(), notch = CGSize(width: 185, height: 33.5)
         model.geometry = IslandGeometry(notchSize: notch)

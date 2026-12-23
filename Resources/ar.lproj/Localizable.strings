@@ -102,6 +102,7 @@
 "Calendar events" = "أحداث التقويم";
 "Remind me" = "ذكّرني";
 "When a prayer time comes" = "عند دخول وقت الصلاة";
+"Play a sound at prayer time" = "تشغيل صوت تنبيه عند دخول وقت الصلاة";
 "When a task is due" = "عند حلول موعد مهمة";
 "5 minutes before an event" = "قبل الحدث بخمس دقائق";
 "When this Mac is hot, busy, or low on memory or battery" = "عند سخونة الجهاز أو انشغاله أو انخفاض الذاكرة أو البطارية";

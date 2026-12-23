@@ -80,6 +80,8 @@ private struct LiveSettings: View {
             }
             Section("Remind me") {
                 Toggle("When a prayer time comes", isOn: reminder(.prayer))
+                Toggle("Play a sound at prayer time", isOn: $live.preferences.playsPrayerSound)
+                    .disabled(live.preferences.mutedReminders.contains(.prayer))
                 Toggle("When a task is due", isOn: reminder(.task))
                 Toggle("5 minutes before an event", isOn: reminder(.event))
                 Toggle("When Claude Code needs me or finishes", isOn: reminder(.claude))

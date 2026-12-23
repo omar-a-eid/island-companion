@@ -26,6 +26,20 @@ struct LivePreferences: Codable, Equatable {
     /// Sources that may show beside the notch but not interrupt when their moment comes.
     var mutedReminders: Set<LiveSource> = []
     var showsDeviceWarnings = true
+    var playsPrayerSound = false
+}
+
+extension LivePreferences {
+    /// Settings saved before an option existed keep their other choices.
+    init(from decoder: any Decoder) throws {
+        let saved = try decoder.container(keyedBy: CodingKeys.self), standard = LivePreferences()
+        self.init(
+            rest: try saved.decodeIfPresent(LiveRest.self, forKey: .rest) ?? standard.rest,
+            hidden: try saved.decodeIfPresent(Set<LiveSource>.self, forKey: .hidden) ?? standard.hidden,
+            mutedReminders: try saved.decodeIfPresent(Set<LiveSource>.self, forKey: .mutedReminders) ?? standard.mutedReminders,
+            showsDeviceWarnings: try saved.decodeIfPresent(Bool.self, forKey: .showsDeviceWarnings) ?? standard.showsDeviceWarnings,
+            playsPrayerSound: try saved.decodeIfPresent(Bool.self, forKey: .playsPrayerSound) ?? standard.playsPrayerSound)
+    }
 }
 
 struct LiveActivity: Equatable, Identifiable {
@@ -46,9 +60,10 @@ struct LiveActivity: Equatable, Identifiable {
 
 /// Decides what the closed island shows and when a reminder is due. Everything depends only on `now`.
 struct LiveSchedule {
+    static let prayerSound = "Hero"
     private static let lead: TimeInterval = 30 * 60
     private static let day: TimeInterval = 24 * 3600
-    private static let prayerStays: TimeInterval = 15 * 60
+    static let prayerStays: TimeInterval = 15 * 60
     private static let taskStays: TimeInterval = 60 * 60
     private static let eventStays: TimeInterval = 10 * 60
     private static let eventNotice: TimeInterval = 5 * 60
@@ -134,7 +149,8 @@ struct LiveSchedule {
         var notices: [Notice] = []
         if !preferences.mutedReminders.contains(.prayer) {
             notices += prayers.filter { isDue($0.date) }.map {
-                Notice(kind: .prayer, level: .normal, title: $0.prayer.name, value: $0.clock, detail: String(localized: "It's time to pray"), customSymbol: $0.prayer.symbol)
+                Notice(kind: .prayer, level: .normal, title: $0.prayer.name, value: $0.clock, detail: String(localized: "It's time to pray"), customSymbol: $0.prayer.symbol,
+                       sound: preferences.playsPrayerSound ? Self.prayerSound : nil)
             }
         }
         if !preferences.mutedReminders.contains(.event) {
