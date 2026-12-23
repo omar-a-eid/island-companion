@@ -63,11 +63,12 @@ The names around the notch are its four places. Click the magnifying glass to fi
 | Tasks | Your Apple Reminders. Type "Call Ali tomorrow 3pm" to add one with a time. |
 | Calendar | Your next events, with a Join button for online meetings |
 | Notes | Your recent Apple Notes, and a quick way to add one |
+| Focus | Focus sessions with breaks, and timers such as "10 tea" |
 | **Prayer** | |
 | Times | The five daily prayers, with reminders |
 | Tasbeeh | A counter for after prayer or a single phrase |
 | **Tools** | |
-| Focus | Focus sessions with breaks, and timers such as "10 tea" |
+| Learn | One short tip at a time on the topics you choose: programming, marketing, productivity, Islam or your own. Your answers (too easy, just right, too hard, more of this) set the level and how often a topic returns. Nothing Islamic is written by AI: the included verses are published texts, and you can add your own with their source. |
 | Cards | Spaced repetition with FSRS. Type "question = answer", or import JSON or an Anki text export. |
 | Files | Drag files to the notch to keep them at hand or AirDrop them. Clipboard history keeps text only, and is off until you turn it on. |
 | Claude | Claude Code sessions that are working, waiting for you or finished, and short questions to Claude |
@@ -78,7 +79,9 @@ The names around the notch are its four places. Click the magnifying glass to fi
 
 ![Now playing](docs/images/player.png)
 
-**Quick add:** set a shortcut in Settings to add a task, note, flashcard or timer from any app.
+**Pin** a task, event or note with the pin on its row, or type "pin gate code 4821", to keep it at the top of Now and beside the notch.
+
+**Quick add:** set a shortcut in Settings to add a task, note, flashcard, timer or pin from any app.
 
 Choose your city, what shows beside the notch, reminders and opening at login in **Settings**, from the menu bar icon.
 
@@ -95,7 +98,7 @@ claude plugin marketplace add omar-a-eid/island-companion
 claude plugin install island-companion@island-companion
 ```
 
-Then ask for things like "what is due today?", "add a task for 3pm" or "make flashcards from this chapter". Assistants can read your tasks, events, note titles and flashcards, add new ones, start timers and complete tasks. They cannot delete anything. The connection is a private file on your Mac that only your account can open, not a network port.
+Then ask for things like "what is due today?", "add a task for 3pm" or "make flashcards from this chapter". Assistants can read your tasks, events, note titles, flashcards and learning topics, add new ones, start timers and complete tasks. They cannot delete anything. The connection is a private file on your Mac that only your account can open, not a network port.
 
 The plugin also shows your sessions beside the notch. It passes on only the session's id, folder name and what happened, never your prompts or Claude's answers.
 
@@ -108,7 +111,7 @@ It has been tried with Claude Code. Codex and Claude Desktop are untested.
 There are no analytics and no account. The app goes online only for two things, both off until you turn them on:
 
 - **Weather** sends the position of the city you chose, rounded to about 11 km, to [Open-Meteo](https://open-meteo.com).
-- **Ask Claude** sends your question and the conversation so far to Anthropic. Your key is kept in the Mac's keychain, and the conversation is gone when you quit.
+- **Ask Claude** sends your question and the conversation so far to Anthropic. Your key is kept in the Mac's keychain, and the conversation is gone when you quit. **Write more** on the Learn page uses the same key and sends your topics, levels and the titles you have read or liked, only when you click it.
 
 If you connect an AI assistant, what it reads goes to the company that runs it. Prayer times are calculated on your Mac from the city you choose; it never asks for your location. Tasks, events and notes are read from Apple's apps only after you click Connect. Online meetings open in your browser or meeting app.
 
