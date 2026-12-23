@@ -61,7 +61,7 @@ The names around the notch are its four places. Click the magnifying glass to fi
 | Page | What it does |
 |---|---|
 | **Now** | |
-| Now playing | Cover, progress, controls and volume, and YouTube or YouTube Music to find another song |
+| Now playing | Cover, progress, controls and volume |
 | **Plan** | |
 | Your day | Today's events, tasks, next prayer, cards to review and weather, with a morning reminder |
 | Tasks | Your Apple Reminders. Type "Call Ali tomorrow 3pm" to add one with a time. |
@@ -114,11 +114,10 @@ It has been tried with Claude Code. Codex and Claude Desktop are untested.
 
 ## Privacy
 
-There are no analytics and no account. The app goes online only for three things, all off until you turn them on:
+There are no analytics and no account. The app goes online only for two things, both off until you turn them on:
 
 - **Weather** sends the position of the city you chose, rounded to about 11 km, to [Open-Meteo](https://open-meteo.com).
 - **Ask Claude** sends your question and the conversation so far to Anthropic. Your key is kept in the Mac's keychain, and the conversation is gone when you quit. **Write more** on the Learn page uses the same key and sends your topics, levels and the titles you have read or liked, only when you click it.
-- **Finding songs** opens YouTube or YouTube Music inside the island, where Google sees what it would in a browser. If YouTube is playing in Safari, it carries on here; macOS asks you first. Turning it off signs you out and removes what the sites saved.
 
 If you connect an AI assistant, what it reads goes to the company that runs it. Prayer times are calculated on your Mac from the city you choose; it never asks for your location. Tasks, events and notes are read from Apple's apps only after you click Connect. Online meetings open in your browser or meeting app.
 

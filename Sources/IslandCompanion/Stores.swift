@@ -7,7 +7,6 @@ struct Stores {
     let device = DeviceStore()
     let player = PlayerStore()
     let volume = VolumeStore()
-    let music: MusicBrowser
     let prayer: PrayerStore
     let live: LiveCenter
     let pins: PinStore
@@ -32,8 +31,6 @@ struct Stores {
         shelf = ShelfStore(folder: folder)
         clipboard = ClipboardStore(defaults: defaults)
         weather = WeatherStore(defaults: defaults)
-        music = MusicBrowser(defaults: defaults)
-        music.willPlay = { [player] in await player.makeWay() }
         brief = BriefStore(defaults: defaults)
         learn = LearnStore(folder: folder)
         greeter = Greeter(defaults: defaults)

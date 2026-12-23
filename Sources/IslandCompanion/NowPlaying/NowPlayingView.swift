@@ -3,33 +3,15 @@ import SwiftUI
 struct NowPlayingView: View {
     let store: PlayerStore
     let volume: VolumeStore
-    let browser: MusicBrowser
-    let isBrowsing: Bool
-    let browse: (Bool) -> Void
-    let openSettings: () -> Void
 
     var body: some View {
-        if isBrowsing, browser.isOn { MusicBrowserView(browser: browser) { browse(false) } } else { player }
-    }
-
-    private func findSong() {
-        guard browser.isOn else { return openSettings() }
-        browser.follow(store.current)
-        browse(true)
-    }
-
-    private var player: some View {
         Group {
             if let playing = store.current {
                 GeometryReader { proxy in
                     HStack(spacing: 22) {
                         Artwork(store: store, side: min(proxy.size.height, 190))
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack(alignment: .top) {
-                                Text(playing.title).font(.system(size: 20, weight: .semibold)).lineLimit(2)
-                                Spacer(minLength: 6)
-                                IconButton(title: "Find a song", symbol: "magnifyingglass", isProminent: true, action: findSong)
-                            }
+                            Text(playing.title).font(.system(size: 20, weight: .semibold)).lineLimit(2)
                             if let artist = playing.artist {
                                 Text(artist).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondaryText).lineLimit(1)
                             }
@@ -47,11 +29,7 @@ struct NowPlayingView: View {
                     .frame(maxHeight: .infinity)
                 }
             } else {
-                VStack(spacing: 8) {
-                    Text("Nothing is playing").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondaryText)
-                    Button("Find a song", action: findSong).buttonStyle(.action())
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                EmptyMessage(text: "Nothing is playing")
             }
         }
         .onAppear(perform: volume.start)

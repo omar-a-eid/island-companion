@@ -21,13 +21,12 @@ struct NowPlaying: Codable, Equatable, Sendable {
     }
 }
 
-enum PlayerCommand: UInt32 { case pause = 1, togglePlay = 2, next = 4, previous = 5 }
+enum PlayerCommand: UInt32 { case togglePlay = 2, next = 4, previous = 5 }
 
 @MainActor @Observable
 final class PlayerStore {
     private static let logger = Logger(subsystem: "io.github.island-companion", category: "player")
     private static let restartDelay = Duration.seconds(30)
-    private static let pauseChecks = 10
 
     private(set) var current: NowPlaying?
     private(set) var artwork: NSImage?
@@ -36,8 +35,6 @@ final class PlayerStore {
     /// Shows beside the closed notch: while playing, and for a moment after a pause.
     private(set) var isLive = false
 
-    /// Shows the music site when it is what plays.
-    @ObservationIgnored var openOwnPlayer: (() -> Void)?
     @ObservationIgnored private let bridge = PlayerBridge()
     @ObservationIgnored private let pauseTime: Duration
     @ObservationIgnored private var liveEnd: Task<Void, Never>?
@@ -75,17 +72,7 @@ final class PlayerStore {
         seek(to: position + seconds)
     }
 
-    private var isOwn: Bool { current?.bundleID == Bundle.main.bundleIdentifier }
-
-    /// Pauses another app's music and waits until it has stopped, for a second at most.
-    func makeWay() async {
-        guard current?.isPlaying == true, !isOwn else { return }
-        send(.pause)
-        for _ in 0..<Self.pauseChecks where current?.isPlaying == true { try? await Task.pause(for: .milliseconds(100)) }
-    }
-
     func openPlayer() {
-        if isOwn, let openOwnPlayer { return openOwnPlayer() }
         guard let id = current?.bundleID, let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return }
         NSWorkspace.shared.openApplication(at: app, configuration: .init())
     }

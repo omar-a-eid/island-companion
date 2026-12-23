@@ -19,6 +19,6 @@ To update: `git pull && ./install.sh`. To uninstall, follow the README.
 - Add every text to both `Resources/en.lproj` and `Resources/ar.lproj`, and check the layout right to left.
 - The closed island stays solid black and at the notch's height; only a reminder over a full-screen app drops below it.
 - Never write Islamic content: no verses, sayings, meanings, titles or rulings from memory. `Tips.json` holds only exact published texts with their source; anything else comes from the user, with its source.
-- No analytics or location services. Weather, Ask Claude and the music site are the only network requests, and all stay off until the user turns them on.
+- No analytics or location services. Weather and Ask Claude are the only network requests, and both stay off until the user turns them on.
 - `IslandCompanion mcp` and `IslandCompanion hook` only pass messages to the running app through a private socket. Tools never delete, and hooks never forward prompts, answers or file paths.
 - After changing `plugin/`, run `claude plugin validate .` and raise the version in `plugin.json`.

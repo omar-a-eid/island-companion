@@ -34,9 +34,6 @@ final class IslandModel {
     private(set) var dropsNotice = false
     @ObservationIgnored var isScreenFull: () -> Bool = { false }
     var pages = IslandTab.allCases
-    /// The music site fills the player's page, which needs more room than the user's own size may give.
-    private(set) var isBrowsing = false { didSet { if isBrowsing != oldValue, isExpanded { roomChanged?() } } }
-    @ObservationIgnored var roomChanged: (() -> Void)?
     /// Pointed at: wider, with more to read, but not open yet.
     private(set) var isPeeking = false
     /// What the user lets the island take beside the notch while nobody points at it.
@@ -80,8 +77,6 @@ final class IslandModel {
     @ObservationIgnored var takeKeyboard: (() -> Void)?
     /// Whether typing reaches the island. A draft left from earlier must not hold it open.
     @ObservationIgnored var hasKeyboard: () -> Bool = { true }
-    /// macOS is asking the user something for the island, which takes the keyboard and the pointer away for a moment.
-    @ObservationIgnored var isWaiting: () -> Bool = { false }
     @ObservationIgnored private var isHovering = false
     @ObservationIgnored private var isAtTop = false
     @ObservationIgnored private(set) var pending: Task<Void, Never>?
@@ -131,13 +126,6 @@ final class IslandModel {
         setExpanded(true)
     }
 
-    func browse(_ browsing: Bool = true) {
-        cover = nil
-        expand(to: .nowPlaying)
-        isBrowsing = browsing
-        if browsing { takeKeyboard?() }
-    }
-
     /// Opens at Now, or at the notice being shown. Unfinished text brings its page back.
     func expand() {
         pending?.cancel()
@@ -154,7 +142,7 @@ final class IslandModel {
 
     /// Launching passes the keyboard through the island for a moment, which must not end the welcome.
     func keyboardLeft() {
-        if cover != .welcome, !isWaiting() { collapse() }
+        if cover != .welcome { collapse() }
     }
 
     // MARK: Moving between pages
@@ -211,7 +199,6 @@ final class IslandModel {
 
     // The new page takes over at the exact spot it was showing, then both slide the rest of the way.
     private func change(to target: IslandTab, side: Int) {
-        isBrowsing = false
         neighbour = Neighbour(tab: tab, side: -side)
         travel += CGFloat(side) * slideWidth(to: target)
         tab = target
@@ -231,11 +218,11 @@ final class IslandModel {
 
     // MARK: Opening and closing
 
-    // Unfinished text, a site in use and resizing keep the island open when the pointer leaves.
+    // Unfinished text and resizing keep the island open when the pointer leaves.
     private func scheduleClose() {
         schedule(after: isExpanded ? delays.close : delays.unpeek) { model in
             guard model.isExpanded else { return model.setPeeking(false) }
-            guard !model.isHovering, !model.isResizing, !model.isWaiting(), model.cover == nil, (model.draft.isEmpty && !model.isBrowsing) || !model.hasKeyboard() else { return }
+            guard !model.isHovering, !model.isResizing, model.cover == nil, model.draft.isEmpty || !model.hasKeyboard() else { return }
             model.collapse()
         }
     }
@@ -259,7 +246,6 @@ final class IslandModel {
             isPeeking = false
         }
         isExpanded = expanded
-        if !expanded { isBrowsing = false }
         endNotice()
         if !expanded { didCollapse?() }
         if !expanded { showWaiting(at: .now) }
