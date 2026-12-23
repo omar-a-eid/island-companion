@@ -18,7 +18,7 @@ enum LiveSource: String, Codable, CaseIterable {
 }
 
 /// What stays beside the notch while nobody points at it.
-enum LiveRest: String, Codable, CaseIterable { case notch, icons, buttons }
+enum LiveRest: String, Codable, CaseIterable { case notch, icons }
 
 struct LivePreferences: Codable, Equatable {
     var rest = LiveRest.icons
@@ -30,11 +30,11 @@ struct LivePreferences: Codable, Equatable {
 }
 
 extension LivePreferences {
-    /// Settings saved before an option existed keep their other choices.
+    /// Settings saved before an option existed, or with one that is gone, keep their other choices.
     init(from decoder: any Decoder) throws {
         let saved = try decoder.container(keyedBy: CodingKeys.self), standard = LivePreferences()
         self.init(
-            rest: try saved.decodeIfPresent(LiveRest.self, forKey: .rest) ?? standard.rest,
+            rest: (try? saved.decodeIfPresent(LiveRest.self, forKey: .rest)) ?? standard.rest,
             hidden: try saved.decodeIfPresent(Set<LiveSource>.self, forKey: .hidden) ?? standard.hidden,
             mutedReminders: try saved.decodeIfPresent(Set<LiveSource>.self, forKey: .mutedReminders) ?? standard.mutedReminders,
             showsDeviceWarnings: try saved.decodeIfPresent(Bool.self, forKey: .showsDeviceWarnings) ?? standard.showsDeviceWarnings,

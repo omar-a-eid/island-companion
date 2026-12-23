@@ -143,10 +143,7 @@ enum Snapshots {
         stores.timers.stop()
         RunLoop.main.run(until: .now + 0.7)
         print("rest window:", island.panel.frame)
-        for style in [LiveRest.icons, .buttons] {
-            stores.live.preferences.rest = style
-            save("rest-\(style.rawValue)", island.panel, backdrop, folder)
-        }
+        save("rest-icons", island.panel, backdrop, folder)
         stores.live.preferences.rest = .notch
         stores.live.preferences.hidden = []
         model.hoverChanged(true)

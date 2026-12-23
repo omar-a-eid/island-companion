@@ -60,10 +60,10 @@ import Testing
         #expect(schedule.notices(after: noon - 60, through: noon).map(\.sound) == [LiveSchedule.prayerSound, nil])
     }
 
-    @Test func settingsSavedBeforeANewOptionKeepTheirChoices() throws {
+    @Test func settingsFromAnotherVersionKeepTheirChoices() throws {
         let saved = Data(#"{"hidden":["pin"],"rest":"buttons","mutedReminders":["task"],"showsDeviceWarnings":false}"#.utf8)
         let preferences = try JSONDecoder().decode(LivePreferences.self, from: saved)
-        #expect(preferences == LivePreferences(rest: .buttons, hidden: [.pin], mutedReminders: [.task], showsDeviceWarnings: false, playsPrayerSound: false))
+        #expect(preferences == LivePreferences(rest: .icons, hidden: [.pin], mutedReminders: [.task], showsDeviceWarnings: false, playsPrayerSound: false))
     }
 
     @Test func swipingGoesAroundAndNewThingsComeForward() throws {

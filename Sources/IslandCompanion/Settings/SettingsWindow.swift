@@ -72,7 +72,6 @@ private struct LiveSettings: View {
                 Picker("The rest of the time", selection: $live.preferences.rest) {
                     Text("Just the notch").tag(LiveRest.notch)
                     Text("Small icons").tag(LiveRest.icons)
-                    Text("Small icons and player buttons").tag(LiveRest.buttons)
                 }
             } footer: {
                 Text("Icons sit on either side of the notch while music plays or something is near, so they can cover part of the menu bar.")

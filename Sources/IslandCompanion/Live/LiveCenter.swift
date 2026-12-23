@@ -9,7 +9,6 @@ final class LiveCenter {
     private static let minute: TimeInterval = 60
     private static let agendaRefresh = 30
     private static let iconSide: CGFloat = 44
-    private static let buttonsSide: CGFloat = 72
     private static let countdownSide: CGFloat = 62
 
     var preferences: LivePreferences { didSet { defaults.set(try? JSONEncoder().encode(preferences), forKey: Self.key) } }
@@ -52,8 +51,7 @@ final class LiveCenter {
 
     var restSide: CGFloat {
         guard preferences.rest != .notch, let activity = selected(from: near) else { return 0 }
-        if activity.source == .timer { return Self.countdownSide }
-        return activity.source == .music && preferences.rest == .buttons ? Self.buttonsSide : Self.iconSide
+        return activity.source == .timer ? Self.countdownSide : Self.iconSide
     }
 
     /// One wake a minute, on the minute, also corrects itself after sleep, a new time zone or a changed clock.

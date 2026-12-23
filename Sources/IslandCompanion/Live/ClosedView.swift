@@ -35,7 +35,7 @@ struct ClosedView: View {
     @ViewBuilder private func leading(_ activity: LiveActivity) -> some View {
         if activity.source == .music {
             Cover(store: player, side: isPeeking ? 25 : 21)
-            if isPeeking { TwoLines(title: player.current?.title ?? "", detail: player.current?.artist) } else if center.preferences.rest == .buttons { soundBars }
+            if isPeeking { TwoLines(title: player.current?.title ?? "", detail: player.current?.artist) }
         } else {
             Image(systemName: activity.symbol).font(.system(size: isPeeking ? 15 : 13, weight: .semibold)).foregroundStyle(accent)
             if isPeeking { TwoLines(title: activity.title, detail: detail(activity)) }
@@ -55,8 +55,8 @@ struct ClosedView: View {
 
     @ViewBuilder private func trailing(_ activity: LiveActivity) -> some View {
         if activity.source == .music {
-            if isPeeking || center.preferences.rest == .icons { soundBars }
-            if isPeeking || center.preferences.rest == .buttons { playerButtons }
+            soundBars
+            if isPeeking { playerButtons }
         } else if let countdown = activity.countdown {
             CountdownText(countdown: countdown).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.85))
             if isPeeking {
@@ -86,7 +86,7 @@ struct ClosedView: View {
 
     private var playerButtons: some View {
         HStack(spacing: 2) {
-            if isPeeking { button("Previous track", "backward.fill") { player.send(.previous) } }
+            button("Previous track", "backward.fill") { player.send(.previous) }
             button("Play or pause", player.current?.isPlaying == true ? "pause.fill" : "play.fill") { player.send(.togglePlay) }
             button("Next track", "forward.fill") { player.send(.next) }
         }
@@ -101,7 +101,7 @@ struct ClosedView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle(pressedScale: 0.86))
-        .modifier(SettledClicks(layout: isPeeking))
+        .modifier(SettledClicks())
         .help(title)
         .accessibilityLabel(title)
     }
@@ -116,19 +116,18 @@ struct ClosedView: View {
     }
 }
 
-/// The island changes under a still pointer when a notice ends or it grows, so a button that has just appeared or moved
+/// The island changes under a still pointer when a notice ends or it grows, so a button that has just appeared
 /// would take a click meant for the island. Until it settles the click falls through and opens the island.
 private struct SettledClicks: ViewModifier {
     private static let settleTime = Duration.milliseconds(400)
-    let layout: Bool
-    @State private var settledLayout: Bool?
+    @State private var isSettled = false
 
     func body(content: Content) -> some View {
         content
-            .allowsHitTesting(settledLayout == layout)
-            .task(id: layout) {
+            .allowsHitTesting(isSettled)
+            .task {
                 try? await Task.pause(for: Self.settleTime)
-                if !Task.isCancelled { settledLayout = layout }
+                if !Task.isCancelled { isSettled = true }
             }
     }
 }
