@@ -36,9 +36,15 @@ final class IslandController {
             self.fitWindowOnceSettled()
         }
         model.hasKeyboard = { [weak panel] in panel?.isKeyWindow == true }
+        model.isWaiting = { [stores] in stores.music.lookup != nil }
         model.isScreenFull = { [weak self] in self?.screen.map(FullScreenApp.covers) ?? false }
         model.takeKeyboard = { [weak panel] in panel?.makeKey() }
-        model.didCollapse = { [weak self] in self?.shrinkWindow() }
+        model.roomChanged = { [weak self] in self?.place(expanded: true) }
+        stores.player.openOwnPlayer = { [weak model] in model?.browse() }
+        model.didCollapse = { [weak self] in
+            self?.stores.music.endLookup()
+            self?.shrinkWindow()
+        }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -88,6 +94,8 @@ final class IslandController {
     private func handle(_ event: NSEvent) -> Bool {
         guard event.window === panel else { return false }
         guard model.isExpanded else { return handleClosed(event) }
+        // The site has its own sideways lists and its own way back.
+        guard !model.isBrowsing else { return false }
         guard event.type == .scrollWheel else {
             // The side buttons: 3 is back, 4 is forward.
             guard (3...4).contains(event.buttonNumber) else { return false }
@@ -130,7 +138,10 @@ final class IslandController {
     private func place(expanded: Bool, room: CGSize? = nil) {
         guard let screen else { return }
         model.geometry = IslandGeometry(notchSize: screen.notchSize)
-        if !model.isResizing { model.size = IslandGeometry.clamped(stores.appearance.islandSize, in: screen.frame) }
+        if !model.isResizing {
+            let own = stores.appearance.islandSize, least = model.isBrowsing ? IslandGeometry.browsingSize : .zero
+            model.size = IslandGeometry.clamped(CGSize(width: max(own.width, least.width), height: max(own.height, least.height)), in: screen.frame)
+        }
         panel.setFrame(model.geometry.frame(for: expanded ? room ?? model.size : nil, side: model.closedSide, drop: model.closedDrop, in: screen.frame), display: true)
     }
 

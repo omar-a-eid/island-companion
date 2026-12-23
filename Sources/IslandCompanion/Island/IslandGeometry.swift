@@ -5,6 +5,8 @@ struct IslandGeometry: Equatable {
     static let minimumSize = CGSize(width: 560, height: 200)
     static let maximumSize = CGSize(width: 1000, height: 480)
     static let largeSize = CGSize(width: 780, height: 340)
+    /// The least a web page needs.
+    static let browsingSize = CGSize(width: 780, height: 480)
     /// Room around the open island for its shadow and the spring's overshoot.
     static let margin: CGFloat = 32
     /// How far the island reaches on each side of the notch while it is pointed at or has news.

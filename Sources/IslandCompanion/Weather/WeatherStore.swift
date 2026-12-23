@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import os
 
-/// Off until the user turns it on, because it is the only everyday feature that goes online.
+/// Off until the user turns it on, because it goes online.
 @MainActor @Observable
 final class WeatherStore {
     private static let key = "showsWeather"

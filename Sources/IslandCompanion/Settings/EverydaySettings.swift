@@ -5,6 +5,7 @@ struct EverydaySettings: View {
     @Bindable var brief: BriefStore
     @Bindable var learn: LearnStore
     @Bindable var weather: WeatherStore
+    @Bindable var music: MusicBrowser
     let hasPlace: Bool
 
     var body: some View {
@@ -13,6 +14,13 @@ struct EverydaySettings: View {
                 KeyboardShortcuts.Recorder("Quick add shortcut", name: .quickAdd)
             } footer: {
                 note("Works in every app. Type a task, “note …”, “timer 10 tea” or “question = answer”, in English or Arabic.")
+            }
+            Section {
+                Toggle("Find and play songs in the island", isOn: $music.isOn)
+            } header: {
+                Text("Music")
+            } footer: {
+                note("Goes online: opens YouTube or YouTube Music inside the island, where Google sees what it would in a browser. If YouTube is playing in Safari, it carries on here; macOS asks you first. Turning it off signs you out and removes what the sites saved.")
             }
             Section("Your day") {
                 Toggle("Show it every morning", isOn: $brief.settings.isOn)

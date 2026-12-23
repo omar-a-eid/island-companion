@@ -11,7 +11,7 @@ struct SearchView: View {
 
     private var results: [IslandSearch.Result] {
         IslandSearch(
-            tasks: stores.agenda.tasks, events: stores.agenda.upcoming(at: .now), notes: stores.notes.notes, cards: stores.cards.cards, canAsk: stores.ask.hasKey && !stores.ask.isAsking
+            tasks: stores.agenda.tasks, events: stores.agenda.upcoming(at: .now), notes: stores.notes.notes, cards: stores.cards.cards, canPlay: stores.music.isOn, canAsk: stores.ask.hasKey && !stores.ask.isAsking
         ).results(for: model.query)
     }
 
@@ -61,6 +61,9 @@ struct SearchView: View {
         case .note(let note):
             Task { await stores.notes.show(note) }
             model.collapse()
+        case .play(let song):
+            stores.music.search(song)
+            model.browse()
         case .ask(let question):
             stores.ask.ask(question)
             model.open(.claude)
@@ -99,6 +102,7 @@ struct SearchView: View {
         case .note(let note): (IslandTab.notes.symbol, note.title, String(localized: "Open in Notes"))
         case .card(let card): (IslandTab.cards.symbol, card.front, card.deck)
         case .add(let entry): ("plus.circle.fill", entry.preview, String(localized: "Add"))
+        case .play(let song): (IslandTab.nowPlaying.symbol, song, stores.music.site.name)
         case .ask(let question): (IslandTab.claude.symbol, question, String(localized: "Ask Claude"))
         }
     }

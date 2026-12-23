@@ -355,3 +355,13 @@
 "Paste the text" = "Paste the text";
 "Source, such as the book and number" = "Source, such as the book and number";
 "Cancel" = "Cancel";
+"Find a song" = "Find a song";
+"Search for a song" = "Search for a song";
+"Music site" = "Music site";
+"Previous page" = "Previous page";
+"Back to the player" = "Back to the player";
+"Stop and close the site" = "Stop and close the site";
+"The site could not be opened. Check your connection." = "The site could not be opened. Check your connection.";
+"Try again" = "Try again";
+"Find and play songs in the island" = "Find and play songs in the island";
+"Goes online: opens YouTube or YouTube Music inside the island, where Google sees what it would in a browser. If YouTube is playing in Safari, it carries on here; macOS asks you first. Turning it off signs you out and removes what the sites saved." = "Goes online: opens YouTube or YouTube Music inside the island, where Google sees what it would in a browser. If YouTube is playing in Safari, it carries on here; macOS asks you first. Turning it off signs you out and removes what the sites saved.";

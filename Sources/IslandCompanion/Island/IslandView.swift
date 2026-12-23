@@ -120,7 +120,7 @@ struct IslandView: View {
             } list: { pageList($0) }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
-            .gesture(mouseDrag)
+            .gesture(mouseDrag, isEnabled: !model.isBrowsing)
             .opacity(model.cover == nil ? 1 : 0)
             .allowsHitTesting(model.cover == nil)
             .accessibilityHidden(model.cover != nil)
@@ -136,7 +136,7 @@ struct IslandView: View {
                 .padding(EdgeInsets(top: 8, leading: Self.sideInset, bottom: Theme.gutter, trailing: Self.sideInset))
             }
         }
-        .overlay { ResizeHandles(size: model.size, isPointedAt: isHovering, resize: resize) }
+        .overlay { if !model.isBrowsing { ResizeHandles(size: model.size, isPointedAt: isHovering, resize: resize) } }
     }
 
     @ViewBuilder private func page(_ tab: IslandTab) -> some View {
@@ -146,7 +146,10 @@ struct IslandView: View {
         case .tasks: TasksView(agenda: stores.agenda, pins: stores.pins, draft: model.binding(forDraftOf: tab))
         case .calendar: CalendarView(agenda: stores.agenda, pins: stores.pins)
         case .notes: NotesView(store: stores.notes, pins: stores.pins, draft: model.binding(forDraftOf: tab))
-        case .nowPlaying: NowPlayingView(store: stores.player, volume: stores.volume)
+        case .nowPlaying: 
+            NowPlayingView(store: stores.player, volume: stores.volume, browser: stores.music, isBrowsing: model.isBrowsing, browse: model.browse) {
+                SettingsWindow.show(stores, page: .everyday)
+            }
         case .prayer: PrayerView(store: stores.prayer) { SettingsWindow.show(stores, page: .prayer) }
         case .tasbeeh: TasbeehView(store: stores.tasbeeh)
         case .learn: LearnView(stores: stores, draft: model.binding(forDraftOf: tab)) { SettingsWindow.show(stores, page: .assistants) }

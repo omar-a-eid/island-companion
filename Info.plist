@@ -12,7 +12,7 @@
 <key>CFBundleLocalizations</key><array><string>en</string><string>ar</string></array>
 <key>NSRemindersFullAccessUsageDescription</key><string>Shows your reminders in the island and lets you add, complete and delete them there.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your next events in the island. Your calendar is never changed.</string>
-<key>NSAppleEventsUsageDescription</key><string>Shows your recent notes in the island and lets you add new ones.</string>
+<key>NSAppleEventsUsageDescription</key><string>Shows your recent notes in the island and lets you add new ones, and carries on the YouTube video open in Safari when you look for a song.</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>NSHumanReadableCopyright</key><string>MIT License</string>
 <key>LSUIElement</key><true/>

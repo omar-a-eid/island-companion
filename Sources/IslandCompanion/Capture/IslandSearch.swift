@@ -3,7 +3,7 @@ import Foundation
 /// Finds what was typed among the island's own things, and offers to add it.
 struct IslandSearch {
     enum Result: Identifiable, Equatable {
-        case page(IslandTab), task(TaskItem), event(EventItem), note(NoteItem), card(Flashcard), add(QuickEntry), ask(String)
+        case page(IslandTab), task(TaskItem), event(EventItem), note(NoteItem), card(Flashcard), add(QuickEntry), play(String), ask(String)
 
         var id: String {
             switch self {
@@ -13,6 +13,7 @@ struct IslandSearch {
             case .note(let note): "note-\(note.id)"
             case .card(let card): "card-\(card.id)"
             case .add: "add"
+            case .play: "play"
             case .ask: "ask"
             }
         }
@@ -24,6 +25,7 @@ struct IslandSearch {
     var events: [EventItem] = []
     var notes: [NoteItem] = []
     var cards: [Flashcard] = []
+    var canPlay = false
     var canAsk = false
 
     /// Pages first, then the user's own things, then what can be done with the text itself.
@@ -39,6 +41,7 @@ struct IslandSearch {
         results += matches(notes) { [$0.title] }.map(Result.note)
         results += matches(cards) { [$0.front, $0.back] }.map(Result.card)
         results.append(.add(QuickEntry(text)))
+        if canPlay { results.append(.play(text)) }
         if canAsk { results.append(.ask(text)) }
         return results
     }

@@ -355,3 +355,13 @@
 "Paste the text" = "الصق النص";
 "Source, such as the book and number" = "المصدر، مثل اسم الكتاب والرقم";
 "Cancel" = "إلغاء";
+"Find a song" = "البحث عن أغنية";
+"Search for a song" = "ابحث عن أغنية";
+"Music site" = "موقع الموسيقى";
+"Previous page" = "الصفحة السابقة";
+"Back to the player" = "العودة إلى المشغّل";
+"Stop and close the site" = "إيقاف الموقع وإغلاقه";
+"The site could not be opened. Check your connection." = "تعذّر فتح الموقع. تحقق من اتصالك بالإنترنت.";
+"Try again" = "إعادة المحاولة";
+"Find and play songs in the island" = "البحث عن الأغاني وتشغيلها في الجزيرة";
+"Goes online: opens YouTube or YouTube Music inside the island, where Google sees what it would in a browser. If YouTube is playing in Safari, it carries on here; macOS asks you first. Turning it off signs you out and removes what the sites saved." = "يتصل بالإنترنت: يفتح YouTube أو YouTube Music داخل الجزيرة، وترى Google ما تراه عند استخدام المتصفح. وإن كان YouTube يعمل في Safari، يتابع التشغيل هنا بعد أن يطلب macOS إذنك. إيقافه يسجّل خروجك ويحذف ما حفظته المواقع.";
