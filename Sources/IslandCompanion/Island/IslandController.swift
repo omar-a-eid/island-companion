@@ -45,7 +45,7 @@ final class IslandController {
         }
         // Clicking another app ends an unfinished draft's hold on the screen.
         NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.model.collapse() }
+            MainActor.assumeIsolated { self?.model.keyboardLeft() }
         }
         input = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .otherMouseDown]) { [weak self] event in
             nonisolated(unsafe) let event = event

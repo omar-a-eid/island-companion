@@ -135,6 +135,11 @@ final class IslandModel {
         setExpanded(false)
     }
 
+    /// Launching passes the keyboard through the island for a moment, which must not end the welcome.
+    func keyboardLeft() {
+        if cover != .welcome { collapse() }
+    }
+
     // MARK: Moving between pages
 
     /// A place opens where it was left; its name clicked again leads to its first page.

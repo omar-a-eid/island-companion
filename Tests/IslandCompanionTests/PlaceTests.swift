@@ -65,9 +65,12 @@ import Testing
         await model.pending?.value
         model.hoverChanged(false)
         await model.pending?.value
+        model.keyboardLeft()
         #expect(model.isExpanded && model.cover == .welcome && !tookKeyboard)
         model.open(.overview)
         #expect(model.cover == nil && model.isExpanded)
+        model.keyboardLeft()
+        #expect(!model.isExpanded)
         model.cover(with: .search)
         #expect(tookKeyboard)
     }
